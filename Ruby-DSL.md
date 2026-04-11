@@ -1,0 +1,310 @@
+# Ruby DSL
+
+Complete API reference for the Ruby-side DSL. All modules and classes are loaded from `assets/mrboto/`.
+
+## Core Module
+
+### Mrboto (module)
+
+```ruby
+# Accessors
+Mrboto.current_activity         # => Mrboto::Activity or nil
+Mrboto.current_activity_id      # => Integer (registry ID of wrapped Activity)
+Mrboto._ruby_activity_class     # => Class (set by script to define which Activity to instantiate)
+Mrboto._app_context             # => Mrboto::JavaObject (Application context)
+
+# Callback Registry
+Mrboto.register_callback { ... }       # => Integer (unique ID)
+Mrboto.dispatch_callback(id, *args)    # Execute registered block
+Mrboto.dispatch_text_changed(id, text) # Call text change handler
+Mrboto.dispatch_checked(id, is_checked) # Call check change handler
+
+# Native Method Stubs (implemented in C)
+Mrboto._toast(context_id, msg, duration)
+Mrboto._start_activity(context_id, cls_name)
+Mrboto._get_extra(activity_id, key)
+Mrboto._sp_get_string(ctx_id, name, key, default_val)
+Mrboto._sp_put_string(ctx_id, name, key, value)
+Mrboto._sp_get_int(ctx_id, name, key, default_val)    # stub, returns nil
+Mrboto._sp_put_int(ctx_id, name, key, value)          # stub
+Mrboto._app_context                                   # => JavaObject or nil
+Mrboto._dp_to_px(value)                               # => Integer
+Mrboto._create_view(ctx_id, class_name, attrs)        # => Integer (view registry ID)
+Mrboto._set_content_view(activity_id, view_id)
+Mrboto._set_on_click(view_id, callback_id)
+Mrboto._set_text_watcher(view_id, callback_id)
+Mrboto._java_object_for(id)       # stub, returns nil
+Mrboto._call_java_method(id, name, *args)  # stub, returns nil
+Mrboto._string_res(activity_id, res_id)
+Mrboto._run_on_ui_thread(activity_id, callback_id)
+```
+
+### Mrboto::JavaObject
+
+Base class for all Java object wrappers.
+
+```ruby
+class MyObject < Mrboto::JavaObject; end
+
+# Class methods
+Mrboto::JavaObject.from_registry(id)  # => JavaObject or nil (if id is invalid)
+
+# Instance methods
+obj._registry_id          # => Integer (JNI GlobalRef ID)
+obj.java_object           # => underlying Java object (via stub)
+obj.call_java_method(name, *args)  # Call Java method (via stub)
+```
+
+---
+
+## Layout Constants
+
+### Mrboto::LayoutParams
+
+| Constant | Value |
+|---|---|
+| `MATCH_PARENT` | `-1` |
+| `FILL_PARENT` | `-1` |
+| `WRAP_CONTENT` | `-2` |
+
+### Top-level constants
+
+| Constant | Value |
+|---|---|
+| `Mrboto::MATCH_PARENT` | `-1` |
+| `Mrboto::FILL_PARENT` | `-1` |
+| `Mrboto::WRAP_CONTENT` | `-2` |
+
+### Mrboto::Gravity
+
+| Constant | Value |
+|---|---|
+| `CENTER` | 17 |
+| `CENTER_VERTICAL` | 16 |
+| `CENTER_HORIZONTAL` | 1 |
+| `TOP` | 48 |
+| `BOTTOM` | 80 |
+| `LEFT` | 3 |
+| `RIGHT` | 5 |
+
+### Mrboto::Orientation
+
+| Constant | Value |
+|---|---|
+| `VERTICAL` | 1 |
+| `HORIZONTAL` | 0 |
+
+### `dp(value)`
+
+Convert density-independent pixels to actual pixels using the device's real display metrics.
+
+```ruby
+dp(16)   # => ~24 on a xxhdpi device
+dp(100)  # => ~150 on a xhdpi device
+```
+
+---
+
+## Activity
+
+### Mrboto::Activity
+
+Inherits from `Mrboto::JavaObject`. The class Ruby developers subclass for their screens.
+
+```ruby
+class MyActivity < Mrboto::Activity
+  def on_create(bundle)
+    super  # sets @bundle
+    self.title = "My App"
+    set_content_view linear_layout(orientation: :vertical) {
+      text_view(text: "Hello")
+    }
+  end
+
+  def on_resume
+    # restore state
+  end
+
+  def on_pause
+    # save state
+  end
+end
+Mrboto._ruby_activity_class = MyActivity
+```
+
+### Lifecycle Methods
+
+| Method | Called when |
+|---|---|
+| `on_create(bundle)` | Activity.onCreate |
+| `on_start` | Activity.onStart |
+| `on_resume` | Activity.onResume |
+| `on_pause` | Activity.onPause |
+| `on_stop` | Activity.onStop |
+| `on_destroy` | Activity.onDestroy |
+| `on_restart` | Activity.onRestart |
+| `on_post_create(bundle)` | After onCreate completes |
+
+### Properties
+
+| Method | Description |
+|---|---|
+| `content_view` | Returns current content View wrapper |
+| `content_view=(view)` | Set content view + call native setContentView |
+| `set_content_view(view)` | Same as content_view= |
+| `title` | Get Activity title |
+| `title=(text)` | Set Activity title |
+| `bundle` | The Bundle passed to onCreate |
+
+### Methods
+
+| Method | Description |
+|---|---|
+| `find_view_by_id(id)` | Find view by Android resource ID, returns Mrboto::View or nil |
+
+---
+
+## Widgets
+
+### View Hierarchy
+
+```
+Mrboto::JavaObject
+  └── Mrboto::View
+        ├── Mrboto::TextView
+        │     ├── Mrboto::Button
+        │     └── Mrboto::EditText
+        ├── Mrboto::ImageView
+        └── Mrboto::ViewGroup
+              ├── Mrboto::LinearLayout
+              ├── Mrboto::ScrollView
+              ├── Mrboto::RelativeLayout
+              └── Mrboto::FrameLayout
+```
+
+### Available Widgets
+
+| DSL Method | Java Class |
+|---|---|
+| `linear_layout` | `android.widget.LinearLayout` |
+| `text_view` | `android.widget.TextView` |
+| `button` | `android.widget.Button` |
+| `edit_text` | `android.widget.EditText` |
+| `image_view` | `android.widget.ImageView` |
+| `scroll_view` | `android.widget.ScrollView` |
+| `relative_layout` | `android.widget.RelativeLayout` |
+| `check_box` | `android.widget.CheckBox` |
+| `switch_widget` | `android.widget.Switch` |
+| `progress_bar` | `android.widget.ProgressBar` |
+| `spinner` | `android.widget.Spinner` |
+| `radio_group` | `android.widget.RadioGroup` |
+| `web_view` | `android.webkit.WebView` |
+| `frame_layout` | `android.widget.FrameLayout` |
+| `table_layout` | `android.widget.TableLayout` |
+
+### View Attributes
+
+| Attribute | Type | Available on | Description |
+|---|---|---|---|
+| `id` | Integer | All Views | View ID |
+| `enabled` | Boolean | All Views | Enable/disable |
+| `visibility` | `:gone`/`:invisible`/Integer | All Views | Visibility state |
+| `background_color` | String (hex) / Integer | All Views | Background color |
+| `padding` | Integer (dp) | All Views | Uniform padding in dp |
+| `gravity` | Symbol / Integer | All Views | Content gravity |
+
+### TextView-specific Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `text` | String | Text content |
+| `text_size` | Float | Text size in SP |
+| `text_color` | String (hex) / Integer | Text color |
+| `hint` | String | Hint text |
+
+### ImageView-specific Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `image_resource` | Integer | Drawable resource ID |
+
+### LinearLayout-specific Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `orientation` | `:vertical`/`:horizontal`/Integer | Layout direction |
+| `weight_sum` | Float | Weight sum for children |
+
+### Widget Creation
+
+```ruby
+# Inside Activity or any code that includes the DSL
+linear_layout(orientation: :vertical, padding: 16) {
+  text_view(text: "Hello", text_size: 20)
+  button(text: "Click", text_color: "FF0000") {
+    toast("Clicked!")
+  }
+}
+
+# Outside DSL (explicit)
+Mrboto::Widgets.create_view('android.widget.TextView', { text: "Hello" })
+```
+
+### View Event Methods
+
+| Method | Description |
+|---|---|
+| `View.on_click { \|view_id\| ... }` | Set click handler |
+| `EditText.on_text_changed { \|text\| ... }` | Set text change handler |
+| `View.on_text_changed { \|text\| ... }` | Alias via attr hash `:on_text_changed` |
+| `View.on_checked_changed { \|is_checked\| ... }` | Set check change handler |
+
+### View Class Methods
+
+| Method | Description |
+|---|---|
+| `View.from_registry(id)` | Create View wrapper from registry ID (nil if invalid) |
+| `View.from_java(jobject)` | Create View wrapper from Java object |
+
+---
+
+## Helpers
+
+### Top-level Methods
+
+| Method | Description |
+|---|---|
+| `toast(message, duration = :short)` | Show toast. Duration: `:short` or `:long` |
+| `start_activity(class_name:, package: nil)` | Launch another Activity |
+| `get_extra(key)` | Get Intent extra from current Activity |
+| `shared_preferences(name)` | Get SharedPreferences wrapper |
+| `run_on_ui_thread { ... }` | Execute block on UI thread |
+
+### Mrboto::Helpers
+
+| Method | Description |
+|---|---|
+| `Mrboto::Helpers.toast(message, duration)` | Same as top-level toast |
+| `Mrboto::Helpers.start_activity(class_name:, package:)` | Same as top-level |
+| `Mrboto::Helpers.get_extra(key)` | Same as top-level |
+| `Mrboto::Helpers.shared_preferences(name)` | Same as top-level |
+| `Mrboto::Helpers.package_name` | Get application package name |
+| `Mrboto::Helpers.run_on_ui_thread { ... }` | Same as top-level |
+| `Mrboto::Helpers.string_resource(res_id)` | Get string resource by ID |
+
+### Mrboto::SharedPreferences
+
+```ruby
+sp = shared_preferences("my_prefs")
+sp.put_string("key", "value")
+sp.get_string("key", "default")  # => "value"
+sp.put_int("count", 42)
+sp.get_int("count", 0)           # => nil (stub)
+```
+
+| Method | Description |
+|---|---|
+| `get_string(key, default = nil)` | Get string value |
+| `put_string(key, value)` | Set string value, returns `"ok"` |
+| `get_int(key, default = 0)` | Get int value (stub, returns nil or default) |
+| `put_int(key, value)` | Set int value (stub, returns `"ok"`) |
