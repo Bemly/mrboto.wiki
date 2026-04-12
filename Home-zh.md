@@ -4,6 +4,10 @@
 
 [English Version](Home)
 
+## 截图
+
+![mrboto Demo](https://github.com/Bemly/mrboto/raw/master/screenshot/1.jpg)
+
 ## 架构
 
 三层架构：
@@ -58,8 +62,9 @@ class MainActivity < Mrboto::Activity
   def on_create(bundle)
     super
     self.title = "Hello mrboto"
-    set_content_view linear_layout(orientation: :vertical, padding: 16) {
-      button(text: "点击我", text_size: 20) {
+    self.content_view = linear_layout(orientation: :vertical, padding: 16) {
+      text_view(text: "你好", text_size: 20)
+      button(text: "点击我") {
         toast("来自 mruby 的问候！")
       }
     }
@@ -75,6 +80,7 @@ Mrboto._ruby_activity_class = MainActivity
 | [Kotlin API](Kotlin-API-zh) | `MRuby`、`MrbotoApplication`、`MrbotoActivityBase` |
 | [Ruby DSL](Ruby-DSL-zh) | 所有 Ruby类、模块、顶层方法 |
 | [C 桥接](C-Bridge-zh) | 原生方法签名、注册表 |
+| [架构](Architecture-zh) | 三层架构概述 |
 
 ## 技术栈
 
@@ -85,3 +91,4 @@ Mrboto._ruby_activity_class = MainActivity
 | minSdk | API 33 |
 | targetSdk | API 36 |
 | AGP | 9.1.0 |
+| CMake | 4.1.2 |

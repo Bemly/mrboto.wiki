@@ -19,7 +19,7 @@ Mrboto.dispatch_callback(id, *args)    # Execute registered block
 Mrboto.dispatch_text_changed(id, text) # Call text change handler
 Mrboto.dispatch_checked(id, is_checked) # Call check change handler
 
-# Native Method Stubs (implemented in C)
+# Native Methods (implemented in C via reflection)
 Mrboto._toast(context_id, msg, duration)
 Mrboto._start_activity(context_id, cls_name)
 Mrboto._get_extra(activity_id, key)
@@ -33,10 +33,12 @@ Mrboto._create_view(ctx_id, class_name, attrs)        # => Integer (view registr
 Mrboto._set_content_view(activity_id, view_id)
 Mrboto._set_on_click(view_id, callback_id)
 Mrboto._set_text_watcher(view_id, callback_id)
-Mrboto._java_object_for(id)       # stub, returns nil
-Mrboto._call_java_method(id, name, *args)  # stub, returns nil
+Mrboto._java_object_for(id)       # => JavaObject or nil
+Mrboto._call_java_method(id, name, *args)  # Calls Java method via reflection
 Mrboto._string_res(activity_id, res_id)
 Mrboto._run_on_ui_thread(activity_id, callback_id)
+Mrboto._register_object(obj)      # Extract registry ID from JavaObject wrapper
+Mrboto.package_name               # => String (app package name)
 ```
 
 ### Mrboto::JavaObject
@@ -51,8 +53,8 @@ Mrboto::JavaObject.from_registry(id)  # => JavaObject or nil (if id is invalid)
 
 # Instance methods
 obj._registry_id          # => Integer (JNI GlobalRef ID)
-obj.java_object           # => underlying Java object (via stub)
-obj.call_java_method(name, *args)  # Call Java method (via stub)
+obj.java_object           # => underlying Java object (via _java_object_for)
+obj.call_java_method(name, *args)  # Call Java method via _call_java_method
 ```
 
 ---
@@ -116,7 +118,7 @@ class MyActivity < Mrboto::Activity
   def on_create(bundle)
     super  # sets @bundle
     self.title = "My App"
-    set_content_view linear_layout(orientation: :vertical) {
+    self.content_view = linear_layout(orientation: :vertical) {
       text_view(text: "Hello")
     }
   end
@@ -161,6 +163,8 @@ Mrboto._ruby_activity_class = MyActivity
 | Method | Description |
 |---|---|
 | `find_view_by_id(id)` | Find view by Android resource ID, returns Mrboto::View or nil |
+| `setViewClickListener(view_id, callback_id)` | Bridge to Kotlin side's click listener setup |
+| `setTextWatcher(view_id, callback_id)` | Bridge to Kotlin side's text watcher setup |
 
 ---
 
@@ -246,6 +250,9 @@ linear_layout(orientation: :vertical, padding: 16) {
   }
 }
 
+# Non-ViewGroup widgets: block becomes on_click handler
+button(text: "Toast") { toast("Hello!") }
+
 # Outside DSL (explicit)
 Mrboto::Widgets.create_view('android.widget.TextView', { text: "Hello" })
 ```
@@ -255,8 +262,8 @@ Mrboto::Widgets.create_view('android.widget.TextView', { text: "Hello" })
 | Method | Description |
 |---|---|
 | `View.on_click { \|view_id\| ... }` | Set click handler |
+| `button(...) { ... }` | Block shortcut — automatically becomes on_click handler |
 | `EditText.on_text_changed { \|text\| ... }` | Set text change handler |
-| `View.on_text_changed { \|text\| ... }` | Alias via attr hash `:on_text_changed` |
 | `View.on_checked_changed { \|is_checked\| ... }` | Set check change handler |
 
 ### View Class Methods

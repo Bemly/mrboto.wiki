@@ -2,6 +2,10 @@
 
 Embed [mruby 3.4.0](https://mruby.org/) into Android applications as a reusable library, with a glue framework enabling 100% Ruby Android app development.
 
+## Screenshot
+
+![mrboto Demo](https://github.com/Bemly/mrboto/raw/master/screenshot/1.jpg)
+
 ## Architecture
 
 Three layers from native to user-facing:
@@ -57,8 +61,9 @@ class MainActivity < Mrboto::Activity
   def on_create(bundle)
     super
     self.title = "Hello mrboto"
-    set_content_view linear_layout(orientation: :vertical, padding: 16) {
-      button(text: "Click me", text_size: 20) {
+    self.content_view = linear_layout(orientation: :vertical, padding: 16) {
+      text_view(text: "Hello", text_size: 20)
+      button(text: "Click me") {
         toast("Hello from mruby!")
       }
     }
@@ -74,6 +79,8 @@ Mrboto._ruby_activity_class = MainActivity
 | [Kotlin API](Kotlin-API) | `MRuby`, `MrbotoApplication`, `MrbotoActivityBase` |
 | [Ruby DSL](Ruby-DSL) | All Ruby classes, modules, and top-level methods |
 | [C Bridge](C-Bridge) | Native method signatures and registry |
+| [Architecture](Architecture) | Three-layer architecture overview |
+| [Testing](Testing) | Instrumented test suite |
 
 ## Technical Stack
 
@@ -84,3 +91,4 @@ Mrboto._ruby_activity_class = MainActivity
 | minSdk | API 33 |
 | targetSdk | API 36 |
 | AGP | 9.1.0 |
+| CMake | 4.1.2 |

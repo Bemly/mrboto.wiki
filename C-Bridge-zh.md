@@ -185,7 +185,7 @@ typedef struct {
 
 ### `_call_java_method(registry_id, name, *args)`
 
-调用注册 ID 标识的 Java 对象上的 Java 方法。支持原始参数（整数、浮点数、布尔值）、字符串和已包装的 JavaObject。
+调用注册 ID 标识的 Java 对象上的 Java 方法。使用 Java 反射 — `Class.getMethod` + `Method.invoke` — 无需 JNI 签名字符串。
 
 | 参数 | 类型 | 描述 |
 |---|---|---|
@@ -195,7 +195,7 @@ typedef struct {
 
 返回：mrb_value（包装的结果 JavaObject）或 nil（方法未找到、返回 void 或发生异常时）。
 
-实现：使用 Java 反射 — `Class.getMethod(name, paramTypes)` 查找方法，无需 JNI 签名字符串，然后通过 `Method.invoke(target, args)` 调用。JVM 自动处理装箱和方法重载解析。mruby 整数包装为 `java.lang.Integer`，浮点数为 `java.lang.Float`，布尔值为 `java.lang.Boolean`，字符串为 `java.lang.String`，Data 包装的对象通过注册 ID 查找获取真实 Java 对象。
+**参数类型匹配：** `Class.getMethod` 需要精确的参数类型匹配。整数使用 `Integer.TYPE`（int.class），浮点使用 `Float.TYPE`（float.class），布尔使用 `Boolean.TYPE`（boolean.class）。字符串参数使用 `CharSequence.class`（因为 setText 等方法声明为 CharSequence）。JavaObject 参数使用 `View.class`（因为 addView 声明为 View 而非具体子类）。
 
 ### `_register_object(obj)`
 
@@ -214,13 +214,24 @@ typedef struct {
 | `activity_id` | int | Activity 的注册 ID |
 | `callback_id` | int | mruby 回调 ID |
 
-实现：通过 `mrb_singleton_class` + `mrb_cv_get` 访问 Mrboto 模块单例类中的 `@@callbacks` 类变量，用 `mrb_hash_fetch` 查找 proc，通过 `mrb_funcall(proc, "call")` 同步调用。
+实现：通过 `mrb_singleton_class` + `mrb_cv_get` 访问 `@@callbacks`，用 `mrb_hash_fetch` 查找 proc，通过 `mrb_funcall(proc, "call")` 调用。
 
 ### `_package_name`
 
 返回应用程序的包名。
 
 实现：`ActivityThread.currentApplication().getPackageName()`。
+
+### `_string_res(activity_id, res_id)`
+
+通过 ID 返回字符串资源。
+
+| 参数 | 类型 | 描述 |
+|---|---|---|
+| `activity_id` | int | Activity 的注册 ID |
+| `res_id` | int | 字符串资源 ID |
+
+返回：mrb_value 字符串或 nil。
 
 ---
 

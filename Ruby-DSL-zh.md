@@ -19,7 +19,7 @@ Mrboto.dispatch_callback(id, *args)    # 执行已注册的 block
 Mrboto.dispatch_text_changed(id, text) # 调用文本变化处理
 Mrboto.dispatch_checked(id, is_checked)# 调用勾选变化处理
 
-# 原生方法（C 实现）
+# 原生方法（C 实现，通过 Java 反射调用）
 Mrboto._toast(context_id, msg, duration)
 Mrboto._start_activity(context_id, cls_name)
 Mrboto._get_extra(activity_id, key)
@@ -32,11 +32,13 @@ Mrboto._dp_to_px(value)                               # => Integer
 Mrboto._create_view(ctx_id, class_name, attrs)        # => Integer（View ID）
 Mrboto._set_content_view(activity_id, view_id)
 Mrboto._set_on_click(view_id, callback_id)
-Mrboto._set_text_watcher(view_id, callback_id)       # Stub
-Mrboto._java_object_for(id)       # Stub，返回 nil
-Mrboto._call_java_method(id, name, *args)  # Stub，返回 nil
+Mrboto._set_text_watcher(view_id, callback_id)
+Mrboto._java_object_for(id)       # => JavaObject 或 nil
+Mrboto._call_java_method(id, name, *args)  # 通过反射调用 Java 方法
 Mrboto._string_res(activity_id, res_id)
 Mrboto._run_on_ui_thread(activity_id, callback_id)
+Mrboto._register_object(obj)      # 从 JavaObject 提取注册表 ID
+Mrboto.package_name               # => String（应用包名）
 ```
 
 ### Mrboto::JavaObject
@@ -49,8 +51,8 @@ Mrboto::JavaObject.from_registry(id)  # => JavaObject 或 nil
 
 # 实例方法
 obj._registry_id           # => Integer（JNI GlobalRef ID）
-obj.java_object            # => 底层 Java 对象（Stub）
-obj.call_java_method(name) # => 调用 Java 方法（Stub）
+obj.java_object            # => 底层 Java 对象（通过 _java_object_for）
+obj.call_java_method(name) # => 调用 Java 方法（通过 _call_java_method）
 ```
 
 ---
@@ -106,7 +108,7 @@ class MyActivity < Mrboto::Activity
   def on_create(bundle)
     super
     self.title = "我的应用"
-    set_content_view linear_layout(orientation: :vertical) {
+    self.content_view = linear_layout(orientation: :vertical) {
       text_view(text: "你好")
     }
   end
@@ -136,7 +138,15 @@ Mrboto._ruby_activity_class = MyActivity
 | `set_content_view(view)` | 同 content_view= |
 | `title` | 获取 Activity 标题 |
 | `title=(text)` | 设置 Activity 标题 |
+| `bundle` | 传递给 onCreate 的 Bundle |
 | `find_view_by_id(id)` | 通过资源 ID 查找 View |
+
+### 桥接方法
+
+| 方法 | 说明 |
+|---|---|
+| `setViewClickListener(view_id, callback_id)` | 桥接到 Kotlin 侧的点击监听器设置 |
+| `setTextWatcher(view_id, callback_id)` | 桥接到 Kotlin 侧的文本监听器设置 |
 
 ---
 
@@ -203,6 +213,9 @@ linear_layout(orientation: :vertical, padding: 16) {
     toast("点击了！")
   }
 }
+
+# 非 ViewGroup 的 widget（如 Button），block 自动成为点击回调
+button(text: "提示") { toast("Hello!") }
 ```
 
 ### 事件方法
@@ -210,8 +223,16 @@ linear_layout(orientation: :vertical, padding: 16) {
 | 方法 | 说明 |
 |---|---|
 | `View.on_click { \|view_id\| ... }` | 设置点击处理 |
+| `button(...) { ... }` | 快捷方式 — block 自动作为 on_click 处理 |
 | `EditText.on_text_changed { \|text\| ... }` | 设置文本变化处理 |
 | `View.on_checked_changed { \|is_checked\| ... }` | 设置勾选变化处理 |
+
+### View 类方法
+
+| 方法 | 说明 |
+|---|---|
+| `View.from_registry(id)` | 通过注册表 ID 创建 View 包装器 |
+| `View.from_java(jobject)` | 通过 Java 对象创建 View 包装器 |
 
 ---
 

@@ -1,13 +1,13 @@
 # C Bridge
 
-Native C code in `app/src/main/cpp/` that bridges mruby to Android Java APIs.
+Native C code lives in `app/src/main/cpp/`, bridging mruby with Android Java APIs.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `native-lib.c` | mruby VM lifecycle (open/close/eval/version/gc) |
-| `android-jni-bridge.c` | JNI GlobalRef registry, Android bridges, mruby method bindings |
+| `android-jni-bridge.c` | JNI GlobalRef registry, Android bridge methods, mruby method binding |
 
 ---
 
@@ -15,18 +15,18 @@ Native C code in `app/src/main/cpp/` that bridges mruby to Android Java APIs.
 
 ### JNI Methods
 
-| JNI Method | Kotlin caller | Description |
+| JNI Method | Kotlin Caller | Description |
 |---|---|---|
-| `nativeOpen()` | `MRuby.nativeOpen()` | Create mrb_state, return pointer as jlong |
-| `nativeClose(mrbPtr)` | `MRuby.nativeClose()` | mrb_close, free VM |
-| `nativeEvalString(mrbPtr, code)` | `MRuby.nativeEvalString()` | mrb_load_string, return result as jstring |
-| `nativeEvalBytecode(mrbPtr, bytecode)` | `MRuby.nativeEvalBytecode()` | mrb_load_irep_buf, return result as jstring |
-| `nativeVersion(mrbPtr)` | `MRuby.nativeVersion()` | Get MRUBY_VERSION constant |
+| `nativeOpen()` | `MRuby.nativeOpen()` | Creates mrb_state, returns pointer jlong |
+| `nativeClose(mrbPtr)` | `MRuby.nativeClose()` | mrb_close, frees VM |
+| `nativeEvalString(mrbPtr, code)` | `MRuby.nativeEvalString()` | mrb_load_string, returns jstring |
+| `nativeEvalBytecode(mrbPtr, bytecode)` | `MRuby.nativeEvalBytecode()` | mrb_load_irep_buf, returns jstring |
+| `nativeVersion(mrbPtr)` | `MRuby.nativeVersion()` | Gets MRUBY_VERSION constant |
 | `nativeGC(mrbPtr)` | `MRuby.nativeGC()` | mrb_full_gc |
 
 ### Error Handling
 
-On exception, `mrb_value_to_jstring` extracts the error message via `mrb_funcall(mrb->exc, "message")`. The exception is cleared so the VM can continue.
+When an exception occurs, `mrb_value_to_jstring` extracts the error message via `mrb_funcall(mrb->exc, "message")`. The exception is cleared so the VM can continue.
 
 ---
 
@@ -47,23 +47,23 @@ typedef struct {
 
 | Function | Returns | Description |
 |---|---|---|
-| `mrboto_register_ref(env, obj)` | int (1-4095, 0 if full) | Store jobject as JNI GlobalRef |
-| `mrboto_lookup_ref(env, id)` | jobject (NULL if invalid) | Retrieve jobject by ID |
-| `mrboto_unregister_ref(env, id)` | void | Delete GlobalRef, free slot |
-| `mrboto_wrap_java_object(mrb, env, obj)` | mrb_value | Wrap as mruby Data object |
-| `mrboto_unwrap_java_object(mrb, val, &env)` | jobject | Extract jobject from mruby Data |
-| `mrboto_register_java_object(mrb, env, obj)` | int | Wrap + register, return ID |
-| `mrboto_get_app_context(mrb)` | jobject | Get Application via ActivityThread |
+| `mrboto_register_ref(env, obj)` | int (1-4095, 0 if full) | Stores jobject as JNI GlobalRef |
+| `mrboto_lookup_ref(env, id)` | jobject (NULL if invalid) | Retrieves jobject by ID |
+| `mrboto_unregister_ref(env, id)` | void | Removes GlobalRef, frees slot |
+| `mrboto_wrap_java_object(mrb, env, obj)` | mrb_value | Wraps as mruby Data object |
+| `mrboto_unwrap_java_object(mrb, val, &env)` | jobject | Extracts jobject from mruby Data |
+| `mrboto_register_java_object(mrb, env, obj)` | int | Wrap + register, returns ID |
+| `mrboto_get_app_context(mrb)` | jobject | Gets Application via ActivityThread |
 
 ### JNI_OnLoad
 
-Caches the JavaVM pointer on library load. Enables JNI calls from any thread.
+Caches the JavaVM pointer on library load. Supports JNI calls from any thread.
 
 ---
 
 ## Bridge Methods
 
-All methods are bound to the `Mrboto` module at `registerAndroidClasses` time.
+All methods are bound to the `Mrboto` module during `registerAndroidClasses`.
 
 ### `_toast(context_id, msg, duration)`
 
@@ -123,17 +123,17 @@ Returns `mrb_nil_value()`. Not yet implemented.
 
 ### `_sp_put_int(context_id, name, key)` — **Stub**
 
-Does nothing. Placeholder for future implementation.
+No-op. Placeholder.
 
 ### `_app_context`
 
-Returns the Application context as a wrapped mruby JavaObject.
+Returns the Application Context, wrapped as mruby JavaObject.
 
 Implementation: `ActivityThread.currentApplication()` → fallback to `currentActivityThread().getApplication()`.
 
 ### `_dp_to_px(value)`
 
-Convert dp to pixels using real device display metrics.
+Converts dp to pixels using the device's real display metrics.
 
 | Param | Type | Description |
 |---|---|---|
@@ -149,7 +149,7 @@ Implementation: `Resources.getSystem().getDisplayMetrics().density`
 |---|---|---|
 | `context_id` | int | Registry ID of Context |
 | `class_name` | string | Full Java class name (e.g. "android.widget.TextView") |
-| `attrs` | hash | View attributes (currently unused in C) |
+| `attrs` | hash | View attributes (currently unused on C side) |
 
 Returns: int (view registry ID, 0 on failure).
 
@@ -162,7 +162,7 @@ Implementation: `FindClass` + `NewObject(Context)` + `register_ref`.
 | `activity_id` | int | Registry ID of Activity |
 | `view_id` | int | Registry ID of View |
 
-Implementation: `activity.setContentView(view)` via JNI.
+Implementation: Calls `activity.setContentView(view)` via JNI.
 
 ### `_set_on_click(view_id, callback_id)`
 
@@ -171,56 +171,55 @@ Implementation: `activity.setContentView(view)` via JNI.
 | `view_id` | int | Registry ID of View |
 | `callback_id` | int | mruby callback ID |
 
-Implementation: Stores callback ID as View tag via `setTag(new Integer(callbackId))`. The actual listener is attached by Kotlin's `MrbotoActivityBase.setViewClickListener`.
+Implementation: Stores callback ID via `setTag(new Integer(callbackId))`. Actual listener is attached by Kotlin's `MrbotoActivityBase.setViewClickListener`.
 
 ### `_set_text_watcher(view_id, callback_id)` — **Stub**
 
-Logs the call. Actual implementation is pending.
+No-op. Placeholder.
 
 ### `_java_object_for(registry_id)`
 
-Returns a wrapped mruby JavaObject for the given registry ID.
+Returns the mruby JavaObject wrapper for the given registry ID.
 
 | Param | Type | Description |
 |---|---|---|
-| `registry_id` | int | Registry ID of a Java object |
+| `registry_id` | int | Registry ID of Java object |
 
-Returns: mrb_value (wrapped JavaObject) or nil if ID is invalid.
+Returns: mrb_value (wrapped JavaObject) or nil (invalid ID).
 
 ### `_call_java_method(registry_id, name, *args)`
 
-Calls a Java method on the object identified by registry_id. Supports primitive arguments (integers, floats, booleans), strings, and wrapped JavaObjects.
+Calls a Java method on the object identified by registry_id. Uses Java reflection — `Class.getMethod` + `Method.invoke` — to avoid JNI signature strings.
 
 | Param | Type | Description |
 |---|---|---|
-| `registry_id` | int | Registry ID of the target Java object |
+| `registry_id` | int | Registry ID of target Java object |
 | `name` | string | Java method name |
-| `*args` | varargs | Arguments (int→Integer, float→Float, bool→Boolean, string→String, Data→actual Java object) |
+| `*args` | varargs | Arguments (int→Integer, float→Float, bool→Boolean, string→String, Data→real Java object) |
 
-Returns: mrb_value (wrapped result JavaObject) or nil if method not found, returns void, or exception occurs.
+Returns: mrb_value (wrapped result JavaObject) or nil (method not found, void return, or exception).
 
-Implementation: Uses Java reflection — `Class.getMethod(name, paramTypes)` to find the method without needing a JNI signature, then `Method.invoke(target, args)` to call it. The JVM handles auto-boxing and method overload resolution automatically. mruby integers are wrapped as `java.lang.Integer`, floats as `java.lang.Float`, booleans as `java.lang.Boolean`, strings as `java.lang.String`, and Data-wrapped objects are looked up by registry ID to get the actual Java object.
+**Parameter type matching:** `Class.getMethod` requires exact parameter type matches:
+
+| mruby type | param_type Class | java_arg type |
+|---|---|---|
+| Integer | `Integer.TYPE` (`int.class`) | `java.lang.Integer` |
+| Float | `Float.TYPE` (`float.class`) | `java.lang.Float` |
+| Boolean | `Boolean.TYPE` (`boolean.class`) | `java.lang.Boolean` |
+| String | `CharSequence.class` | `java.lang.String` |
+| JavaObject (Data) | `View.class` | actual JNI GlobalRef |
+
+Primitive type matching is critical — `int.class` ≠ `Integer.class`. String args use `CharSequence.class` since methods like `setText` declare CharSequence parameters.
 
 ### `_register_object(obj)`
 
-Extracts the registry ID from a mrb Data-wrapped JavaObject.
+Extracts the registry ID from an mrb Data-wrapped JavaObject.
 
 | Param | Type | Description |
 |---|---|---|
-| `obj` | mruby Data | A JavaObject already wrapped in mruby |
+| `obj` | mruby Data | JavaObject already wrapped in mruby |
 
-Returns: int (registry ID), 0 if the object is not a valid mrboto Data wrapper.
-
-### `_string_res(activity_id, res_id)`
-
-| Param | Type | Description |
-|---|---|---|
-| `activity_id` | int | Registry ID of Activity |
-| `res_id` | int | Android string resource ID |
-
-Returns: mrb_value string or nil.
-
-Implementation: `activity.getResources().getString(res_id)`
+Returns: int (registry ID), or 0 if not a valid mrboto Data wrapper.
 
 ### `_run_on_ui_thread(activity_id, callback_id)`
 
@@ -229,28 +228,47 @@ Implementation: `activity.getResources().getString(res_id)`
 | `activity_id` | int | Registry ID of Activity |
 | `callback_id` | int | mruby callback ID |
 
-Implementation: Accesses the `@@callbacks` class variable stored in the singleton class of the Mrboto module via `mrb_singleton_class` + `mrb_cv_get`, fetches the proc with `mrb_hash_fetch`, and invokes it synchronously with `mrb_funcall(proc, "call")`.
+Implementation: Accesses `@@callbacks` via `mrb_singleton_class` + `mrb_cv_get`, fetches proc with `mrb_hash_fetch`, invokes via `mrb_funcall(proc, "call")`.
+
+### `_package_name`
+
+Returns the application's package name.
+
+Implementation: `ActivityThread.currentApplication().getPackageName()`.
+
+### `_string_res(activity_id, res_id)`
+
+Returns a string resource by ID.
+
+| Param | Type | Description |
+|---|---|---|
+| `activity_id` | int | Registry ID of Activity |
+| `res_id` | int | String resource ID |
+
+Returns: mrb_value string or nil.
+
+Implementation: `activity.getResources().getString(res_id)`.
 
 ---
 
 ## Lifecycle Dispatch (`nativeDispatchLifecycle`)
 
-Called from Kotlin `MRuby.dispatchLifecycle()`.
+Called by Kotlin `MRuby.dispatchLifecycle()`.
 
 | Param | Type | Description |
 |---|---|---|
 | `mrbPtr` | jlong | mruby VM pointer |
 | `activityId` | jint | Registry ID of Activity |
 | `callbackName` | jstring | Method name (e.g. "on_create") |
-| `argsId` | jint | Registry ID of Bundle arg (0 = nil) |
+| `argsId` | jint | Registry ID of Bundle argument (0 = nil) |
 
-Implementation: Gets `Mrboto.current_activity` from mruby, calls `$activity.$callbackName($bundle)`. Returns `"ok"` on success.
+Implementation: Gets `Mrboto.current_activity` via `mrb_iv_get`, calls `$activity.$callbackName($bundle)`. Returns `"ok"` on success.
 
 ---
 
 ## Script Loading (`nativeLoadScript`)
 
-Called from Kotlin `MRuby.loadScript()`.
+Called by Kotlin `MRuby.loadScript()`.
 
 | Param | Type | Description |
 |---|---|---|
