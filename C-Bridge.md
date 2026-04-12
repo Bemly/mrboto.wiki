@@ -177,13 +177,39 @@ Implementation: Stores callback ID as View tag via `setTag(new Integer(callbackI
 
 Logs the call. Actual implementation is pending.
 
-### `_java_object_for(id)` — **Stub**
+### `_java_object_for(registry_id)`
 
-Returns `mrb_nil_value()`. Ruby side uses `JavaObject.from_registry` directly.
+Returns a wrapped mruby JavaObject for the given registry ID.
 
-### `_call_java_method(id, name, *args)` — **Stub**
+| Param | Type | Description |
+|---|---|---|
+| `registry_id` | int | Registry ID of a Java object |
 
-Returns `mrb_nil_value()`. Intended for dynamic Java method invocation from Ruby.
+Returns: mrb_value (wrapped JavaObject) or nil if ID is invalid.
+
+### `_call_java_method(registry_id, name, *args)`
+
+Calls a Java method on the object identified by registry_id. Supports primitive arguments (integers, floats, booleans) and strings.
+
+| Param | Type | Description |
+|---|---|---|
+| `registry_id` | int | Registry ID of the target Java object |
+| `name` | string | Java method name |
+| `*args` | varargs | Arguments (int→long, float→double, bool→boolean, string→String) |
+
+Returns: mrb_value (wrapped result JavaObject) or nil if method not found or exception occurs.
+
+Implementation: Uses JNI `GetMethodID` to look up the method, builds a JNI signature string from mruby argument types, and invokes via `CallObjectMethodA`.
+
+### `_register_object(obj)`
+
+Extracts the registry ID from a mrb Data-wrapped JavaObject.
+
+| Param | Type | Description |
+|---|---|---|
+| `obj` | mruby Data | A JavaObject already wrapped in mruby |
+
+Returns: int (registry ID), 0 if the object is not a valid mrboto Data wrapper.
 
 ### `_string_res(activity_id, res_id)`
 

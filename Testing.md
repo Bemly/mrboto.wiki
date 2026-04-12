@@ -53,7 +53,7 @@ Each test:
 
 | File | Tests | Covers |
 |---|---|---|
-| `LayoutConstantsTest.kt` | 16 | `MATCH_PARENT`, `WRAP_CONTENT`, Gravity, Orientation, `dp()` |
+| `LayoutConstantsTest.kt` | 16 | `MATCH_PARENT`, `WRAP_CONTENT`, Gravity, Orientation, `dp()` proportionality |
 | `ActivityClassTest.kt` | 11 | `Mrboto::Activity` instantiation, content_view, title, lifecycle hooks |
 | `WidgetsTest.kt` | 22 | Widget creation, attributes, nesting, `JAVA_CLASS_MAP`, `View.from_registry` |
 | `CallbackDispatchTest.kt` | 8 | `register_callback`, `dispatch_callback`, `dispatch_text_changed`, `dispatch_checked` |
@@ -87,5 +87,64 @@ private fun setupActivity() {
         end
         Mrboto.current_activity = TestActivity.new(Mrboto.current_activity_id)
     """.trimIndent())
+}
+```
+
+## New Tests for C Bridge Methods (v26.4.11)
+
+Three previously stubbed methods are now fully implemented. New tests cover:
+
+### `_call_java_method`
+
+```kotlin
+@Test
+fun `_call_java_method returns nil for non-existent method`() {
+    val id = mruby.registerJavaObject("test")
+    val result = mruby.eval("Mrboto._call_java_method($id, 'nonExistent')")
+    assertEquals("nil", result)
+}
+
+@Test
+fun `_call_java_method invokes toString on String object`() {
+    val id = mruby.registerJavaObject("hello")
+    val result = mruby.eval("Mrboto._call_java_method($id, 'toString')")
+    assertEquals("hello", result)
+}
+
+@Test
+fun `_call_java_method with integer argument`() {
+    val sbId = mruby.registerJavaObject(java.lang.StringBuilder())
+    mruby.eval("Mrboto._call_java_method($sbId, 'append', 'hello')")
+    val len = mruby.eval("Mrboto._call_java_method($sbId, 'length')")
+    assertEquals("5", len)
+}
+```
+
+### `_java_object_for`
+
+```kotlin
+@Test
+fun `_java_object_for returns wrapper for valid ID`() {
+    val id = mruby.registerJavaObject("test")
+    val result = mruby.eval("Mrboto._java_object_for($id)")
+    assertNotEquals("nil", result)
+}
+
+@Test
+fun `_java_object_for returns nil for invalid ID`() {
+    val result = mruby.eval("Mrboto._java_object_for(99999)")
+    assertEquals("nil", result)
+}
+```
+
+### `_register_object`
+
+```kotlin
+@Test
+fun `_register_object returns registry ID from wrapper`() {
+    val id = mruby.registerJavaObject(Any())
+    mruby.eval("obj = Mrboto._java_object_for($id)")
+    val result = mruby.eval("Mrboto._register_object(obj)")
+    assertEquals(id.toString(), result)
 }
 ```
