@@ -189,17 +189,17 @@ Returns: mrb_value (wrapped JavaObject) or nil if ID is invalid.
 
 ### `_call_java_method(registry_id, name, *args)`
 
-Calls a Java method on the object identified by registry_id. Supports primitive arguments (integers, floats, booleans) and strings.
+Calls a Java method on the object identified by registry_id. Supports primitive arguments (integers, floats, booleans), strings, and wrapped JavaObjects.
 
 | Param | Type | Description |
 |---|---|---|
 | `registry_id` | int | Registry ID of the target Java object |
 | `name` | string | Java method name |
-| `*args` | varargs | Arguments (int→long, float→double, bool→boolean, string→String) |
+| `*args` | varargs | Arguments (int→Integer, float→Float, bool→Boolean, string→String, Data→actual Java object) |
 
-Returns: mrb_value (wrapped result JavaObject) or nil if method not found or exception occurs.
+Returns: mrb_value (wrapped result JavaObject) or nil if method not found, returns void, or exception occurs.
 
-Implementation: Uses JNI `GetMethodID` to look up the method, builds a JNI signature string from mruby argument types, and invokes via `CallObjectMethodA`.
+Implementation: Uses Java reflection — `Class.getMethod(name, paramTypes)` to find the method without needing a JNI signature, then `Method.invoke(target, args)` to call it. The JVM handles auto-boxing and method overload resolution automatically. mruby integers are wrapped as `java.lang.Integer`, floats as `java.lang.Float`, booleans as `java.lang.Boolean`, strings as `java.lang.String`, and Data-wrapped objects are looked up by registry ID to get the actual Java object.
 
 ### `_register_object(obj)`
 
@@ -229,7 +229,7 @@ Implementation: `activity.getResources().getString(res_id)`
 | `activity_id` | int | Registry ID of Activity |
 | `callback_id` | int | mruby callback ID |
 
-Implementation: Calls `Mrboto.dispatch_callback(callback_id)` synchronously (simplified).
+Implementation: Accesses the `@@callbacks` class variable stored in the singleton class of the Mrboto module via `mrb_singleton_class` + `mrb_cv_get`, fetches the proc with `mrb_hash_fetch`, and invokes it synchronously with `mrb_funcall(proc, "call")`.
 
 ---
 

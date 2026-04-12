@@ -185,17 +185,17 @@ typedef struct {
 
 ### `_call_java_method(registry_id, name, *args)`
 
-调用注册 ID 标识的 Java 对象上的 Java 方法。支持原始参数（整数、浮点数、布尔值）和字符串。
+调用注册 ID 标识的 Java 对象上的 Java 方法。支持原始参数（整数、浮点数、布尔值）、字符串和已包装的 JavaObject。
 
 | 参数 | 类型 | 描述 |
 |---|---|---|
 | `registry_id` | int | 目标 Java 对象的注册 ID |
 | `name` | string | Java 方法名 |
-| `*args` | varargs | 参数（int→long, float→double, bool→boolean, string→String） |
+| `*args` | varargs | 参数（int→Integer, float→Float, bool→Boolean, string→String, Data→真实 Java 对象） |
 
-返回：mrb_value（包装的结果 JavaObject）或 nil（方法未找到或发生异常时）。
+返回：mrb_value（包装的结果 JavaObject）或 nil（方法未找到、返回 void 或发生异常时）。
 
-实现：使用 JNI `GetMethodID` 查找方法，从 mruby 参数类型构建 JNI 签名字符串，通过 `CallObjectMethodA` 调用。
+实现：使用 Java 反射 — `Class.getMethod(name, paramTypes)` 查找方法，无需 JNI 签名字符串，然后通过 `Method.invoke(target, args)` 调用。JVM 自动处理装箱和方法重载解析。mruby 整数包装为 `java.lang.Integer`，浮点数为 `java.lang.Float`，布尔值为 `java.lang.Boolean`，字符串为 `java.lang.String`，Data 包装的对象通过注册 ID 查找获取真实 Java 对象。
 
 ### `_register_object(obj)`
 
@@ -214,7 +214,7 @@ typedef struct {
 | `activity_id` | int | Activity 的注册 ID |
 | `callback_id` | int | mruby 回调 ID |
 
-实现：直接通过 mruby C API 访问 `@@callbacks` 哈希表查找 proc 并同步调用。
+实现：通过 `mrb_singleton_class` + `mrb_cv_get` 访问 Mrboto 模块单例类中的 `@@callbacks` 类变量，用 `mrb_hash_fetch` 查找 proc，通过 `mrb_funcall(proc, "call")` 同步调用。
 
 ### `_package_name`
 
