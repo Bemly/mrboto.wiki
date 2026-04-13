@@ -7,18 +7,36 @@ mrboto uses a three-layer architecture:
 │              Ruby Application Layer              │
 │  activity.rb · widgets.rb · helpers.rb          │
 │  User-defined Activity subclasses, UI DSL       │
+│  44 widgets + Dialog/Snackbar/PopupMenu/Anim    │
 ├─────────────────────────────────────────────────┤
 │              Kotlin API Layer                   │
 │  MRuby.kt · MrbotoActivityBase.kt              │
-│  ViewListeners.kt · JavaObjectWrapper.kt       │
+│  RubyActivity.kt · ViewListeners.kt            │
 ├─────────────────────────────────────────────────┤
 │              C JNI Bridge Layer                 │
-│  native-lib.c · android-jni-bridge.c           │
+│  native-lib.c · jni-registry.c/h               │
+│  jni-helpers.c/h · jni-ui.c/h · jni-bindings.c │
 │  mruby VM, JNI GlobalRef registry, bridges     │
 └─────────────────────────────────────────────────┘
 ```
 
-## C JNI Bridge (`android-jni-bridge.c`)
+## Zero-Kotlin App Architecture
+
+Apps require **no Kotlin code** — only `AndroidManifest.xml` + Ruby scripts:
+
+```xml
+<activity android:name="moe.bemly.mrboto.RubyActivity">
+    <meta-data android:name="mrboto_script" android:value="main_activity.rb" />
+</activity>
+```
+
+`RubyActivity` is a generic class in the mrboto library that resolves scripts in this order:
+1. Intent extra `mrboto_script_path` (from `startRubyActivity`)
+2. Manifest meta-data `mrboto_script`
+
+Sub-navigation between Ruby Activities uses `start_ruby_activity(script_path: "other.rb")`.
+
+## C JNI Bridge (modular C files)
 
 **Native method stubs** registered on `Mrboto` module at VM startup:
 
@@ -43,6 +61,15 @@ mrboto uses a three-layer architecture:
 | `_register_object(obj)` | Extract registry ID from JavaObject wrapper |
 | `_string_res(act_id, res_id)` | Get string resource by ID |
 | `_package_name` | Get application package name |
+
+**C Helper bridges** (`jni-ui.c/h`):
+
+| Method | Purpose |
+|---|---|
+| `_show_dialog(ctx_id, title, message, buttons_json)` | AlertDialog.Builder |
+| `_show_snackbar(ctx_id, view_id, message, duration)` | Snackbar.make + show |
+| `_show_popup_menu(ctx_id, view_id, items_json)` | PopupMenu (NO show() in tests) |
+| `_animate_fade/_animate_translate/_animate_scale` | View animations |
 
 **JNI GlobalRef Registry:**
 
@@ -98,14 +125,30 @@ onCreate:
   1. Get/create global MRuby from Application
   2. Wrap 'this' Activity as JavaObject (registry ID)
   3. Set Mrboto.current_activity_id
-  4. Load Ruby script from assets
+  4. Load Ruby script from assets (Intent extra > getScriptPath() > manifest meta-data)
   5. Instantiate Ruby Activity class
   6. Dispatch on_create(bundle)
 onStart / onResume / onPause / onStop / onDestroy:
   Dispatch corresponding Ruby lifecycle method
 ```
 
-Also provides `setViewClickListener()` and `setTextWatcher()` bridges for Ruby-side event binding.
+Key methods:
+- `setViewClickListener()` / `setTextWatcher()` — bridge for Ruby-side event binding
+- `showErrorPage(title, message)` — red error screen for script failures
+- `startRubyActivity(scriptPath)` — dynamic Ruby Activity navigation
+- `showDialog()` / `showSnackbar()` / `showPopupMenu()` — Kotlin-side UI helpers
+- `animateFade()` / `animateTranslate()` / `animateScale()` — animation methods
+
+### RubyActivity
+
+Generic Activity subclass that loads any Ruby script. Apps declare it in manifest:
+```xml
+<activity android:name="moe.bemly.mrboto.RubyActivity">
+    <meta-data android:name="mrboto_script" android:value="main_activity.rb" />
+</activity>
+```
+
+Script resolution: Intent extra `mrboto_script_path` → `getScriptPath()` override → manifest meta-data `mrboto_script`.
 
 ### ViewListeners
 
@@ -144,24 +187,31 @@ Layout constants and `dp()` helper.
 - `find_view_by_id(id)`
 - `setViewClickListener(view_id, callback_id)` — bridge to Kotlin
 - `setTextWatcher(view_id, callback_id)` — bridge to Kotlin
+- `show_dialog(title, message, buttons)` — AlertDialog
+- `show_snackbar(view, message, duration)` — Snackbar
+- `show_popup_menu(view, items)` — PopupMenu
 
 ### widgets.rb
 
-Widget builders and View wrappers.
+44 Widget builders and View wrappers.
 
 - Top-level DSL: `linear_layout { }`, `button { }`, `text_view { }`, etc.
 - For non-ViewGroup widgets (Button, etc.), the block becomes an `on_click` handler
-- View subclasses: `View`, `TextView`, `Button`, `EditText`, `ImageView`
-- ViewGroup subclasses: `LinearLayout`, `ScrollView`, `RelativeLayout`, `FrameLayout`
+- View instance methods: `fade_in`, `fade_out`, `animate_translate`, `animate_scale`, `slide_in_bottom`, `pulse`, `clear_animation`, `width`, `height`, `visible?`, `show`, `hide`, `request_focus`, `perform_click`
+- View subclasses: `View`, `TextView`, `Button`, `EditText`, `ImageView`, `SeekBar`, `RatingBar`, etc.
+- ViewGroup subclasses: `LinearLayout`, `ScrollView`, `RelativeLayout`, `FrameLayout`, `CardView`, `DrawerLayout`, etc.
 - Nested DSL via `@_view_parent_stack` and `@_view_children` tracking
 
 ### helpers.rb
 
 Android convenience functions.
 
-- `toast("message")`, `start_activity(class_name:)`
+- `toast("message")`, `dialog("Title", "Message", ["OK"])`, `snackbar(view_id, "msg")`
+- `popup_menu(view_id, ["Item 1", "Item 2"])`
+- `start_activity(class_name:)`, `start_ruby_activity(script_path:)`
 - `get_extra("key")`, `shared_preferences("name")`
-- `run_on_ui_thread { ... }`, `Mrboto.package_name`
+- `run_on_ui_thread { ... }`, `package_name`, `string_resource(res_id)`
+- Animations: `fade`, `fade_in`, `fade_out`, `translate`, `scale`
 
 ## Event Flow
 
