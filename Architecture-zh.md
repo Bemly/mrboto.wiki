@@ -7,18 +7,36 @@ mrboto 使用三层架构：
 │              Ruby 应用层                         │
 │  activity.rb · widgets.rb · helpers.rb          │
 │  用户定义的 Activity 子类、UI DSL                │
+│  44 种控件 + Dialog/Snackbar/PopupMenu/动画      │
 ├─────────────────────────────────────────────────┤
 │              Kotlin API 层                       │
 │  MRuby.kt · MrbotoActivityBase.kt              │
-│  ViewListeners.kt · JavaObjectWrapper.kt       │
+│  RubyActivity.kt · ViewListeners.kt            │
 ├─────────────────────────────────────────────────┤
 │              C JNI 桥接层                        │
-│  native-lib.c · android-jni-bridge.c           │
+│  native-lib.c · jni-registry.c/h               │
+│  jni-helpers.c/h · jni-ui.c/h · jni-bindings.c │
 │  mruby VM、JNI GlobalRef 注册表、桥接函数        │
 └─────────────────────────────────────────────────┘
 ```
 
-## C JNI 桥接（`android-jni-bridge.c`）
+## 零 Kotlin 应用架构
+
+应用**不需要任何 Kotlin 代码**——只需 `AndroidManifest.xml` + Ruby 脚本：
+
+```xml
+<activity android:name="moe.bemly.mrboto.RubyActivity">
+    <meta-data android:name="mrboto_script" android:value="main_activity.rb" />
+</activity>
+```
+
+`RubyActivity` 是 mrboto 库中的通用 Activity 类，按以下顺序解析脚本：
+1. Intent extra `mrboto_script_path`（来自 `startRubyActivity`）
+2. Manifest meta-data `mrboto_script`
+
+Ruby Activity 之间使用 `start_ruby_activity(script_path: "other.rb")` 导航。
+
+## C JNI 桥接（模块化 C 文件）
 
 ### 原生方法
 
@@ -41,6 +59,15 @@ mrboto 使用三层架构：
 | `_register_object(obj)` | 从 JavaObject 提取注册表 ID |
 | `_string_res(act_id, res_id)` | 获取字符串资源 |
 | `_package_name` | 获取应用包名 |
+
+**C 辅助桥接**（`jni-ui.c/h`）：
+
+| 方法 | 用途 |
+|---|---|
+| `_show_dialog(ctx_id, title, message, buttons_json)` | AlertDialog.Builder |
+| `_show_snackbar(ctx_id, view_id, message, duration)` | Snackbar.make + show |
+| `_show_popup_menu(ctx_id, view_id, items_json)` | PopupMenu（测试中不调用 show()） |
+| `_animate_fade/_animate_translate/_animate_scale` | View 动画 |
 
 **JNI GlobalRef 注册表：** 4096 个槽位存储 `jobject` GlobalRef。
 
@@ -86,12 +113,28 @@ onCreate:
   1. 获取/创建全局 MRuby
   2. 将 Activity 包装为 JavaObject
   3. 设置 Mrboto.current_activity_id
-  4. 加载 Ruby 脚本
+  4. 加载 Ruby 脚本（Intent extra > getScriptPath() > manifest meta-data）
   5. 实例化 Ruby Activity 类
   6. 分发 on_create(bundle)
 ```
 
-提供 `setViewClickListener()` 和 `setTextWatcher()` 桥接方法，供 Ruby 侧绑定事件。
+关键方法：
+- `setViewClickListener()` / `setTextWatcher()` — Ruby 侧事件绑定桥接
+- `showErrorPage(title, message)` — 脚本加载失败时显示红色错误页面
+- `startRubyActivity(scriptPath)` — 动态 Ruby Activity 导航
+- `showDialog()` / `showSnackbar()` / `showPopupMenu()` — Kotlin 侧 UI 辅助方法
+- `animateFade()` / `animateTranslate()` / `animateScale()` — 动画方法
+
+### RubyActivity
+
+通用 Activity 子类，加载任意 Ruby 脚本。应用在 manifest 中声明即可：
+```xml
+<activity android:name="moe.bemly.mrboto.RubyActivity">
+    <meta-data android:name="mrboto_script" android:value="main_activity.rb" />
+</activity>
+```
+
+脚本解析顺序：Intent extra `mrboto_script_path` → `getScriptPath()` 覆写 → manifest meta-data `mrboto_script`。
 
 ### ViewListeners
 
@@ -119,17 +162,27 @@ onCreate:
 - 属性：`content_view`、`title`、`bundle`
 - 方法：`set_content_view`、`find_view_by_id`
 - 桥接：`setViewClickListener`、`setTextWatcher`
+- **实例方法**：`show_dialog`、`show_snackbar`、`show_popup_menu`
 
 ### widgets.rb
 
-Widget 构建器。15 种 Widget：`linear_layout`、`text_view`、`button`、`edit_text` 等。
+44 种 Widget 构建器和 View 包装器。
 
+- 顶层 DSL：`linear_layout { }`、`button { }`、`text_view { }` 等
 - 非 ViewGroup 的 widget（Button 等），block 自动成为 `on_click` 回调
+- **View 实例方法**：`fade_in`、`fade_out`、`animate_translate`、`animate_scale`、`slide_in_bottom`、`pulse`、`clear_animation`、`width`、`height`、`visible?`、`show`、`hide`、`request_focus`、`perform_click`
 - 嵌套 DSL 通过 `@_view_parent_stack` 和 `@_view_children` 追踪
 
 ### helpers.rb
 
-Android 便利函数：`toast`、`start_activity`、`shared_preferences` 等。
+Android 便利函数。
+
+- `toast("消息")`、`dialog("标题", "内容", ["确定"])`、`snackbar(view_id, "消息")`
+- `popup_menu(view_id, ["选项1", "选项2"])`
+- `start_activity(class_name:)`、`start_ruby_activity(script_path:)`
+- `get_extra("key")`、`shared_preferences("name")`
+- `run_on_ui_thread { ... }`、`package_name`、`string_resource(res_id)`
+- 动画：`fade`、`fade_in`、`fade_out`、`translate`、`scale`
 
 ## 事件流
 

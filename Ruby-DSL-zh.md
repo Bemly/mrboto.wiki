@@ -147,6 +147,20 @@ Mrboto._ruby_activity_class = MyActivity
 |---|---|
 | `setViewClickListener(view_id, callback_id)` | 桥接到 Kotlin 侧的点击监听器设置 |
 | `setTextWatcher(view_id, callback_id)` | 桥接到 Kotlin 侧的文本监听器设置 |
+| `show_dialog(title, message, buttons = nil)` | 显示 AlertDialog 对话框 |
+| `show_snackbar(view, message, duration = :short)` | 显示 Snackbar 提示 |
+| `show_popup_menu(view, items)` | 显示弹出菜单 |
+
+```ruby
+# 对话框
+show_dialog("标题", "消息内容", ["确定", "取消"])
+
+# Snackbar
+show_snackbar(@my_view, "Snackbar 消息!", :short)
+
+# 弹出菜单
+show_popup_menu(@my_button, ["选项 1", "选项 2", "选项 3"])
+```
 
 ---
 
@@ -168,7 +182,7 @@ Mrboto::JavaObject
               └── Mrboto::FrameLayout
 ```
 
-### 可用 Widget
+### 可用 Widget（44种）
 
 | DSL 方法 | Java 类 |
 |---|---|
@@ -187,6 +201,35 @@ Mrboto::JavaObject
 | `web_view` | `android.webkit.WebView` |
 | `frame_layout` | `android.widget.FrameLayout` |
 | `table_layout` | `android.widget.TableLayout` |
+| `seek_bar` | `android.widget.SeekBar` |
+| `rating_bar` | `android.widget.RatingBar` |
+| `auto_complete_text_view` | `android.widget.AutoCompleteTextView` |
+| `search_view` | `android.widget.SearchView` |
+| `toolbar` | `androidx.appcompat.widget.Toolbar` |
+| `number_picker` | `android.widget.NumberPicker` |
+| `date_picker` | `android.widget.DatePicker` |
+| `time_picker` | `android.widget.TimePicker` |
+| `calendar_view` | `android.widget.CalendarView` |
+| `video_view` | `android.widget.VideoView` |
+| `chronometer` | `android.widget.Chronometer` |
+| `text_clock` | `android.widget.TextClock` |
+| `grid_view` | `android.widget.GridView` |
+| `list_view` | `android.widget.ListView` |
+| `nested_scroll_view` | `androidx.core.widget.NestedScrollView` |
+| `horizontal_scroll_view` | `android.widget.HorizontalScrollView` |
+| `view_pager` | `androidx.viewpager.widget.ViewPager` |
+| `tab_layout` | `com.google.android.material.tabs.TabLayout` |
+| `view_switcher` | `android.widget.ViewSwitcher` |
+| `floating_action_button` | `com.google.android.material.floatingactionbutton.FloatingActionButton` |
+| `material_button` | `com.google.android.material.button.MaterialButton` |
+| `card_view` | `com.google.android.material.card.MaterialCardView` |
+| `text_input_layout` | `com.google.android.material.textfield.TextInputLayout` |
+| `text_input_edit_text` | `com.google.android.material.textfield.TextInputEditText` |
+| `bottom_navigation_view` | `com.google.android.material.bottomnavigation.BottomNavigationView` |
+| `app_bar_layout` | `com.google.android.material.appbar.AppBarLayout` |
+| `drawer_layout` | `androidx.drawerlayout.widget.DrawerLayout` |
+| `coordinator_layout` | `androidx.coordinatorlayout.widget.CoordinatorLayout` |
+| `navigation_view` | `com.google.android.material.navigation.NavigationView` |
 
 ### View 属性
 
@@ -234,6 +277,36 @@ button(text: "提示") { toast("Hello!") }
 | `View.from_registry(id)` | 通过注册表 ID 创建 View 包装器 |
 | `View.from_java(jobject)` | 通过 Java 对象创建 View 包装器 |
 
+### View 实例方法
+
+| 方法 | 说明 |
+|---|---|
+| `fade_in(duration = 300)` | 淡入动画 |
+| `fade_out(duration = 300)` | 淡出动画 |
+| `animate_translate(from_x, from_y, to_x, to_y, duration = 300)` | 位移动画 |
+| `animate_scale(from_x, from_y, to_x, to_y, duration = 300)` | 缩放动画 |
+| `slide_in_bottom(duration = 300)` | 从底部滑入 |
+| `pulse(factor = 1.2, duration = 200)` | 脉冲缩放 |
+| `clear_animation` | 清除当前动画 |
+| `width` | 获取 View 宽度（像素） |
+| `height` | 获取 View 高度（像素） |
+| `visible?` | 检查是否可见 |
+| `show` | 显示 View |
+| `hide` | 隐藏 View（visibility = :gone） |
+| `request_focus` | 请求焦点 |
+| `perform_click` | 程序触发点击 |
+
+```ruby
+# 使用示例
+@my_view.fade_in(500)
+@my_view.animate_translate(0.0, 0.0, 100.0, 0.0, 300)
+@my_view.pulse(1.3, 200)
+@my_view.clear_animation
+
+puts "尺寸: #{@my_view.width} x #{@my_view.height}"
+@my_view.hide
+```
+
 ---
 
 ## Helpers
@@ -243,10 +316,25 @@ button(text: "提示") { toast("Hello!") }
 | 方法 | 说明 |
 |---|---|
 | `toast(message, duration = :short)` | 显示 Toast。时长：`:short` 或 `:long` |
+| `dialog(title, message, buttons = nil)` | 显示 AlertDialog |
+| `snackbar(view_id, message, duration = :short)` | 通过 View 注册表 ID 显示 Snackbar |
+| `popup_menu(view_id, items)` | 通过 View 注册表 ID 显示弹出菜单 |
 | `start_activity(class_name:, package: nil)` | 启动另一个 Activity |
+| `start_ruby_activity(script_path:)` | 启动另一个 Ruby Activity |
 | `get_extra(key)` | 获取当前 Activity 的 Intent extra |
 | `shared_preferences(name)` | 获取 SharedPreferences 封装 |
 | `run_on_ui_thread { ... }` | 在 UI 线程执行 block |
+| `package_name` | 获取应用包名 |
+
+### 动画辅助方法
+
+| 方法 | 说明 |
+|---|---|
+| `fade(view_id, from, to, duration = 300)` | 透明度动画 |
+| `fade_in(view_id, duration = 300)` | 淡入 |
+| `fade_out(view_id, duration = 300)` | 淡出 |
+| `translate(view_id, from_x, from_y, to_x, to_y, duration = 300)` | 位移动画 |
+| `scale(view_id, from_x, from_y, to_x, to_y, duration = 300)` | 缩放动画 |
 
 ### Mrboto::Helpers
 
