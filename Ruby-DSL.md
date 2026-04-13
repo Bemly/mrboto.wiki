@@ -10,8 +10,16 @@ Complete API reference for the Ruby-side DSL. All modules and classes are loaded
 # Accessors
 Mrboto.current_activity         # => Mrboto::Activity or nil
 Mrboto.current_activity_id      # => Integer (registry ID of wrapped Activity)
-Mrboto._ruby_activity_class     # => Class (set by script to define which Activity to instantiate)
 Mrboto._app_context             # => Mrboto::JavaObject (Application context)
+
+# Activity Class Registration
+Mrboto.register_activity_class(ClassName)  # Register the Activity class for Kotlin instantiation
+
+# Script Loading & Evaluation
+Mrboto.load_script(path)                   # Load and execute a Ruby script from assets
+Mrboto.load_script_source(path)            # Get script source without execution
+Mrboto.ruby_eval(code)                     # Evaluate a raw Ruby string (requires current_activity)
+Mrboto._eval(code)                         # Evaluate Ruby code directly in C (no Activity needed, returns raw mrb_value)
 
 # Callback Registry
 Mrboto.register_callback { ... }       # => Integer (unique ID)
@@ -131,7 +139,7 @@ class MyActivity < Mrboto::Activity
     # save state
   end
 end
-Mrboto._ruby_activity_class = MyActivity
+Mrboto.register_activity_class(MyActivity)
 ```
 
 ### Lifecycle Methods
@@ -364,6 +372,9 @@ puts "Size: #{@my_view.width} x #{@my_view.height}"
 | `shared_preferences(name)` | Get SharedPreferences wrapper |
 | `run_on_ui_thread { ... }` | Execute block on UI thread |
 | `package_name` | Get application package name |
+| `load_script(path)` | Load and execute a Ruby script from assets |
+| `load_script_source(path)` | Get script source without execution |
+| `ruby_eval(code)` | Evaluate a raw Ruby string |
 
 ### Animation Helpers
 

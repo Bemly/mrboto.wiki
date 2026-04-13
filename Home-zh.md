@@ -70,7 +70,7 @@ class MainActivity < Mrboto::Activity
     }
   end
 end
-Mrboto._ruby_activity_class = MainActivity
+Mrboto.register_activity_class(MainActivity)
 ```
 
 ## API 参考

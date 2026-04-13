@@ -10,8 +10,16 @@ Ruby 侧 DSL 的完整 API 参考。所有模块和类从 `assets/mrboto/` 加�
 # 访问器
 Mrboto.current_activity         # => Mrboto::Activity 或 nil
 Mrboto.current_activity_id      # => Integer（Activity 的注册表 ID）
-Mrboto._ruby_activity_class     # => Class（定义要实例化的 Activity 类）
 Mrboto._app_context             # => Mrboto::JavaObject（Application 上下文）
+
+# Activity 类注册
+Mrboto.register_activity_class(类名)        # 注册 Activity 类供 Kotlin 实例化
+
+# 脚本加载与执行
+Mrboto.load_script(path)                    # 从 assets 加载并执行 Ruby 脚本
+Mrboto.load_script_source(path)             # 获取脚本源码，不执行
+Mrboto.ruby_eval(code)                      # 直接执行 Ruby 代码字符串（需要 current_activity）
+Mrboto._eval(code)                          # 在 C 层直接执行（不需要 Activity，返回原始 mrb_value）
 
 # 回调注册
 Mrboto.register_callback { ... }       # => Integer（唯一 ID）
@@ -113,7 +121,7 @@ class MyActivity < Mrboto::Activity
     }
   end
 end
-Mrboto._ruby_activity_class = MyActivity
+Mrboto.register_activity_class(MyActivity)
 ```
 
 ### 生命周期方法
@@ -325,6 +333,9 @@ puts "尺寸: #{@my_view.width} x #{@my_view.height}"
 | `shared_preferences(name)` | 获取 SharedPreferences 封装 |
 | `run_on_ui_thread { ... }` | 在 UI 线程执行 block |
 | `package_name` | 获取应用包名 |
+| `load_script(path)` | 从 assets 加载并执行 Ruby 脚本 |
+| `load_script_source(path)` | 获取脚本源码，不执行 |
+| `ruby_eval(code)` | 直接执行 Ruby 代码字符串 |
 
 ### 动画辅助方法
 
