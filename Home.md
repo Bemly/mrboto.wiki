@@ -21,7 +21,7 @@ See [Architecture](Architecture) for details.
 ## Maven Coordinates
 
 ```
-moe.bemly.mrboto:mrboto:26.4.11
+moe.bemly.mrboto:mrboto:26.4.13
 ```
 
 ## Quick Start
@@ -31,7 +31,7 @@ moe.bemly.mrboto:mrboto:26.4.11
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("moe.bemly.mrboto:mrboto:26.4.11")
+    implementation("moe.bemly.mrboto:mrboto:26.4.13")
 }
 ```
 
@@ -81,6 +81,10 @@ Mrboto.register_activity_class(MainActivity)
 | [C Bridge](C-Bridge) | Native method signatures and registry |
 | [Architecture](Architecture) | Three-layer architecture overview |
 | [Testing](Testing) | Instrumented test suite |
+
+### Ruby DSL Highlights
+
+45 widgets, SQLite CRUD, HTTP client, file operations, clipboard, notifications, permissions, animations, and more. See [Ruby DSL](Ruby-DSL) for the complete API.
 
 ## Technical Stack
 

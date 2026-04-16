@@ -23,7 +23,7 @@
 ## Maven 坐标
 
 ```
-moe.bemly.mrboto:mrboto:26.4.11
+moe.bemly.mrboto:mrboto:26.4.13
 ```
 
 ## 快速开始
@@ -33,7 +33,7 @@ moe.bemly.mrboto:mrboto:26.4.11
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("moe.bemly.mrboto:mrboto:26.4.11")
+    implementation("moe.bemly.mrboto:mrboto:26.4.13")
 }
 ```
 
@@ -78,9 +78,13 @@ Mrboto.register_activity_class(MainActivity)
 | 文档 | 内容 |
 |---|---|
 | [Kotlin API](Kotlin-API-zh) | `MRuby`、`MrbotoApplication`、`MrbotoActivityBase` |
-| [Ruby DSL](Ruby-DSL-zh) | 所有 Ruby类、模块、顶层方法 |
+| [Ruby DSL](Ruby-DSL-zh) | 所有 Ruby 类、模块、顶层方法 |
 | [C 桥接](C-Bridge-zh) | 原生方法签名、注册表 |
 | [架构](Architecture-zh) | 三层架构概述 |
+
+### Ruby DSL 亮点
+
+45 种控件、SQLite CRUD、HTTP 客户端、文件操作、剪贴板、通知、权限、动画等。详见 [Ruby DSL](Ruby-DSL-zh)。 |
 
 ## 技术栈
 
