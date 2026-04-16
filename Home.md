@@ -21,7 +21,7 @@ See [Architecture](Architecture) for details.
 ## Maven Coordinates
 
 ```
-moe.bemly.mrboto:mrboto:26.4.13
+moe.bemly.mrboto:mrboto:26.4.17
 ```
 
 ## Quick Start
@@ -31,7 +31,7 @@ moe.bemly.mrboto:mrboto:26.4.13
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("moe.bemly.mrboto:mrboto:26.4.13")
+    implementation("moe.bemly.mrboto:mrboto:26.4.17")
 }
 ```
 

@@ -23,7 +23,7 @@
 ## Maven 坐标
 
 ```
-moe.bemly.mrboto:mrboto:26.4.13
+moe.bemly.mrboto:mrboto:26.4.17
 ```
 
 ## 快速开始
@@ -33,7 +33,7 @@ moe.bemly.mrboto:mrboto:26.4.13
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("moe.bemly.mrboto:mrboto:26.4.13")
+    implementation("moe.bemly.mrboto:mrboto:26.4.17")
 }
 ```
 
