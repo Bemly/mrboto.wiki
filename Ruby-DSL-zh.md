@@ -33,8 +33,8 @@ Mrboto._start_activity(context_id, cls_name)
 Mrboto._get_extra(activity_id, key)
 Mrboto._sp_get_string(ctx_id, name, key, default_val)
 Mrboto._sp_put_string(ctx_id, name, key, value)
-Mrboto._sp_get_int(ctx_id, name, key, default_val)    # Stub，返回 nil
-Mrboto._sp_put_int(ctx_id, name, key, value)          # Stub
+Mrboto._sp_get_int(ctx_id, name, key, default_val)
+Mrboto._sp_put_int(ctx_id, name, key, value)
 Mrboto._app_context                                   # => JavaObject 或 nil
 Mrboto._dp_to_px(value)                               # => Integer
 Mrboto._create_view(ctx_id, class_name, attrs)        # => Integer（View ID）
@@ -159,17 +159,6 @@ Mrboto.register_activity_class(MyActivity)
 | `show_snackbar(view, message, duration = :short)` | 显示 Snackbar 提示 |
 | `show_popup_menu(view, items)` | 显示弹出菜单 |
 
-```ruby
-# 对话框
-show_dialog("标题", "消息内容", ["确定", "取消"])
-
-# Snackbar
-show_snackbar(@my_view, "Snackbar 消息!", :short)
-
-# 弹出菜单
-show_popup_menu(@my_button, ["选项 1", "选项 2", "选项 3"])
-```
-
 ---
 
 ## Widget
@@ -190,7 +179,7 @@ Mrboto::JavaObject
               └── Mrboto::FrameLayout
 ```
 
-### 可用 Widget（44种）
+### 可用 Widget（45种）
 
 | DSL 方法 | Java 类 |
 |---|---|
@@ -226,6 +215,7 @@ Mrboto::JavaObject
 | `nested_scroll_view` | `androidx.core.widget.NestedScrollView` |
 | `horizontal_scroll_view` | `android.widget.HorizontalScrollView` |
 | `view_pager` | `androidx.viewpager.widget.ViewPager` |
+| `view_pager_2` | `androidx.viewpager2.widget.ViewPager2` |
 | `tab_layout` | `com.google.android.material.tabs.TabLayout` |
 | `view_switcher` | `android.widget.ViewSwitcher` |
 | `floating_action_button` | `com.google.android.material.floatingactionbutton.FloatingActionButton` |
@@ -304,17 +294,6 @@ button(text: "提示") { toast("Hello!") }
 | `request_focus` | 请求焦点 |
 | `perform_click` | 程序触发点击 |
 
-```ruby
-# 使用示例
-@my_view.fade_in(500)
-@my_view.animate_translate(0.0, 0.0, 100.0, 0.0, 300)
-@my_view.pulse(1.3, 200)
-@my_view.clear_animation
-
-puts "尺寸: #{@my_view.width} x #{@my_view.height}"
-@my_view.hide
-```
-
 ---
 
 ## Helpers
@@ -327,15 +306,185 @@ puts "尺寸: #{@my_view.width} x #{@my_view.height}"
 | `dialog(title, message, buttons = nil)` | 显示 AlertDialog |
 | `snackbar(view_id, message, duration = :short)` | 通过 View 注册表 ID 显示 Snackbar |
 | `popup_menu(view_id, items)` | 通过 View 注册表 ID 显示弹出菜单 |
-| `start_activity(class_name:, package: nil)` | 启动另一个 Activity |
+| `start_activity(class_name:, package: nil, extras: nil)` | 启动另一个 Activity，可选传入 extras 哈希 |
 | `start_ruby_activity(script_path:)` | 启动另一个 Ruby Activity |
-| `get_extra(key)` | 获取当前 Activity 的 Intent extra |
+| `get_extra(key)` | 获取当前 Activity 的 String Intent extra |
+| `get_extra_int(key)` | 获取 Integer Intent extra（缺失返回 0） |
+| `get_extra_bool(key)` | 获取 Boolean Intent extra（缺失返回 false） |
+| `get_extra_float(key)` | 获取 Float Intent extra（缺失返回 0.0） |
+| `get_all_extras` | 获取所有 Intent extras，返回 Hash |
 | `shared_preferences(name)` | 获取 SharedPreferences 封装 |
 | `run_on_ui_thread { ... }` | 在 UI 线程执行 block |
 | `package_name` | 获取应用包名 |
+| `string_resource(res_id)` | 通过 ID 获取字符串资源 |
 | `load_script(path)` | 从 assets 加载并执行 Ruby 脚本 |
 | `load_script_source(path)` | 获取脚本源码，不执行 |
 | `ruby_eval(code)` | 直接执行 Ruby 代码字符串 |
+
+### 剪贴板（内存）
+
+| 方法 | 说明 |
+|---|---|
+| `clipboard_copy(text)` | 复制文本到内存剪贴板 |
+| `clipboard_paste` | 从内存剪贴板粘贴文本 |
+| `clipboard_has_text?` | 检查内存剪贴板是否有内容 |
+
+```ruby
+clipboard_copy("你好")
+clipboard_paste        # => "你好"
+clipboard_has_text?    # => true
+```
+
+### 权限
+
+| 方法 | 说明 |
+|---|---|
+| `permission_granted?(permission)` | 检查权限是否已授予（返回 Boolean） |
+| `request_permission(permission)` | 检查单个权限（返回 Boolean） |
+| `request_permissions(array)` | 检查多个权限（返回 Hash {权限 => 是否授予}） |
+
+```ruby
+if permission_granted?(Mrboto::Helpers::PERMISSION_CAMERA)
+  # 相机可用
+end
+
+result = request_permissions([
+  Mrboto::Helpers::PERMISSION_CAMERA,
+  Mrboto::Helpers::PERMISSION_RECORD_AUDIO
+])
+# result => { "android.permission.CAMERA" => true, ... }
+```
+
+#### 权限常量
+
+| 常量 | 值 |
+|---|---|
+| `PERMISSION_CAMERA` | `android.permission.CAMERA` |
+| `PERMISSION_INTERNET` | `android.permission.INTERNET` |
+| `PERMISSION_RECORD_AUDIO` | `android.permission.RECORD_AUDIO` |
+| `PERMISSION_ACCESS_FINE_LOCATION` | `android.permission.ACCESS_FINE_LOCATION` |
+| `PERMISSION_ACCESS_COARSE_LOCATION` | `android.permission.ACCESS_COARSE_LOCATION` |
+| `PERMISSION_READ_EXTERNAL_STORAGE` | `android.permission.READ_EXTERNAL_STORAGE` |
+| `PERMISSION_WRITE_EXTERNAL_STORAGE` | `android.permission.WRITE_EXTERNAL_STORAGE` |
+| `PERMISSION_POST_NOTIFICATIONS` | `android.permission.POST_NOTIFICATIONS` |
+| `PERMISSION_READ_CONTACTS` | `android.permission.READ_CONTACTS` |
+| `PERMISSION_WRITE_CONTACTS` | `android.permission.WRITE_CONTACTS` |
+| `PERMISSION_CALL_PHONE` | `android.permission.CALL_PHONE` |
+| `PERMISSION_READ_PHONE_STATE` | `android.permission.READ_PHONE_STATE` |
+| `PERMISSION_SEND_SMS` | `android.permission.SEND_SMS` |
+| `PERMISSION_RECEIVE_SMS` | `android.permission.RECEIVE_SMS` |
+| `PERMISSION_READ_SMS` | `android.permission.READ_SMS` |
+| `PERMISSION_BODY_SENSORS` | `android.permission.BODY_SENSORS` |
+| `PERMISSION_ACTIVITY_RECOGNITION` | `android.permission.ACTIVITY_RECOGNITION` |
+
+### 通知
+
+| 方法 | 说明 |
+|---|---|
+| `notify(id, title, message, channel: "default")` | 显示简单通知 |
+| `notify_big(id, title, big_text, channel: "default")` | 显示大文本通知 |
+| `notify_progress(id, title, message, progress, max, channel: "default")` | 显示进度通知 |
+| `notify_cancel(id)` | 按 ID 取消通知 |
+
+```ruby
+notify(1, "下载", "文件正在下载...")
+notify_progress(1, "下载", "下载中...", 50, 100)
+notify_cancel(1)
+```
+
+### 网络
+
+| 方法 | 说明 |
+|---|---|
+| `http_get(url, headers: nil)` | HTTP GET 请求，返回响应体 String |
+| `http_post(url, body, headers: nil)` | HTTP POST 请求，返回响应体 String |
+| `http_download(url, filepath)` | 下载文件到本地路径，返回 Boolean |
+
+```ruby
+# 简单 GET
+response = http_get("https://api.example.com/data")
+
+# 带 Header 的 GET
+response = http_get("https://api.example.com/data", headers: { "Authorization" => "Bearer xxx" })
+
+# POST
+response = http_post("https://api.example.com/submit", '{"key":"value"}',
+                     headers: { "Content-Type" => "application/json" })
+
+# 下载
+ok = http_download("https://example.com/file.zip", "/data/file.zip")
+```
+
+### 文件操作
+
+#### 内部存储
+
+| 方法 | 说明 |
+|---|---|
+| `FileOps.write(name, content)` | 写入内部文件，返回 Boolean |
+| `FileOps.read(name)` | 读取内部文件，返回 String |
+| `FileOps.exists?(name)` | 检查内部文件是否存在，返回 Boolean |
+| `FileOps.delete(name)` | 删除内部文件，返回 Boolean |
+| `FileOps.list(dir = "")` | 列出内部目录文件，返回 Array |
+| `FileOps.size(name)` | 获取文件大小（字节），返回 Integer |
+
+#### 外部存储
+
+| 方法 | 说明 |
+|---|---|
+| `FileOps.external_write(name, content)` | 写入外部文件，返回 Boolean |
+| `FileOps.external_read(name)` | 读取外部文件，返回 String |
+
+#### 缓存
+
+| 方法 | 说明 |
+|---|---|
+| `FileOps.cache_write(name, content)` | 写入缓存文件，返回 Boolean |
+| `FileOps.cache_read(name)` | 读取缓存文件，返回 String |
+
+```ruby
+include Mrboto::Helpers
+
+FileOps.write("data.txt", "你好世界")
+FileOps.read("data.txt")       # => "你好世界"
+FileOps.exists?("data.txt")    # => true
+FileOps.size("data.txt")       # => 12
+FileOps.list                   # => ["data.txt"]
+FileOps.delete("data.txt")
+
+FileOps.cache_write("tmp.dat", "缓存数据")
+FileOps.cache_read("tmp.dat")  # => "缓存数据"
+```
+
+### SQLite
+
+```ruby
+db = sqlite_open("my_database")
+db.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)")
+
+db.insert("users", { "name" => "Alice", "age" => 30 })
+db.insert("users", { "name" => "Bob", "age" => 25 })
+
+rows = db.query("SELECT * FROM users WHERE age > ?", [20])
+rows.each { |row| puts row["name"] }
+
+db.update("users", { "age" => 31 }, "name = 'Alice'")
+db.delete("users", "age < 25")
+
+db.close
+```
+
+#### SQLiteDB 实例方法
+
+| 方法 | 说明 |
+|---|---|
+| `execute(sql)` | 执行 DDL/DML 语句，返回 Boolean |
+| `insert(table, values_hash)` | 插入行，返回最后插入 ID（Integer） |
+| `query(sql)` | 执行 SELECT，返回 Hash 数组 |
+| `raw_query(sql)` | 同 query |
+| `update(table, values_hash, where_clause)` | 更新行，返回影响行数 |
+| `delete(table, where_clause)` | 删除行，返回删除行数 |
+| `close` | 关闭数据库 |
 
 ### 动画辅助方法
 
@@ -346,18 +495,38 @@ puts "尺寸: #{@my_view.width} x #{@my_view.height}"
 | `fade_out(view_id, duration = 300)` | 淡出 |
 | `translate(view_id, from_x, from_y, to_x, to_y, duration = 300)` | 位移动画 |
 | `scale(view_id, from_x, from_y, to_x, to_y, duration = 300)` | 缩放动画 |
+| `slide_in_bottom(view_id, duration = 300)` | 从底部滑入 |
+| `pulse(view_id, factor = 1.2, duration = 200)` | 脉冲缩放 |
 
-### Mrboto::Helpers
+### Mrboto::Helpers（模块方法）
+
+所有顶层方法同样可通过模块方法访问：
 
 | 方法 | 说明 |
 |---|---|
-| `Mrboto::Helpers.toast(message, duration)` | 同顶层 toast |
-| `Mrboto::Helpers.start_activity(...)` | 同顶层 start_activity |
-| `Mrboto::Helpers.get_extra(key)` | 同顶层 get_extra |
-| `Mrboto::Helpers.shared_preferences(name)` | 同顶层 shared_preferences |
-| `Mrboto::Helpers.package_name` | 获取应用包名 |
-| `Mrboto::Helpers.run_on_ui_thread { ... }` | 同顶层 run_on_ui_thread |
-| `Mrboto::Helpers.string_resource(res_id)` | 通过 ID 获取字符串资源 |
+| `Mrboto::Helpers.toast(message, duration)` | 显示 Toast |
+| `Mrboto::Helpers.start_activity(...)` | 启动 Activity |
+| `Mrboto::Helpers.get_extra(key)` | 获取 Intent extra |
+| `Mrboto::Helpers.get_extra_int(key)` | 获取 Int Intent extra |
+| `Mrboto::Helpers.get_extra_bool(key)` | 获取 Bool Intent extra |
+| `Mrboto::Helpers.get_extra_float(key)` | 获取 Float Intent extra |
+| `Mrboto::Helpers.get_all_extras` | 获取所有 extras 为 Hash |
+| `Mrboto::Helpers.shared_preferences(name)` | 获取 SharedPreferences |
+| `Mrboto::Helpers.package_name` | 获取包名 |
+| `Mrboto::Helpers.run_on_ui_thread { ... }` | 在 UI 线程执行 |
+| `Mrboto::Helpers.string_resource(res_id)` | 获取字符串资源 |
+| `Mrboto::Helpers.clipboard_copy(text)` | 复制到剪贴板 |
+| `Mrboto::Helpers.clipboard_paste` | 从剪贴板粘贴 |
+| `Mrboto::Helpers.clipboard_has_text?` | 检查剪贴板 |
+| `Mrboto::Helpers.permission_granted?(perm)` | 检查权限 |
+| `Mrboto::Helpers.request_permission(perm)` | 检查单个权限 |
+| `Mrboto::Helpers.request_permissions(array)` | 检查多个权限 |
+| `Mrboto::Helpers.notify(...)` | 显示通知 |
+| `Mrboto::Helpers.notify_cancel(id)` | 取消通知 |
+| `Mrboto::Helpers.sqlite_open(name)` | 打开 SQLite 数据库 |
+| `Mrboto::Helpers.http_get(url)` | HTTP GET |
+| `Mrboto::Helpers.http_post(url, body)` | HTTP POST |
+| `Mrboto::Helpers.http_download(url, path)` | 下载文件 |
 
 ### Mrboto::SharedPreferences
 
@@ -366,12 +535,12 @@ sp = shared_preferences("my_prefs")
 sp.put_string("key", "value")
 sp.get_string("key", "default")  # => "value"
 sp.put_int("count", 42)
-sp.get_int("count", 0)           # => nil（Stub）
+sp.get_int("count", 0)           # => 42
 ```
 
 | 方法 | 说明 |
 |---|---|
 | `get_string(key, default = nil)` | 获取字符串值 |
 | `put_string(key, value)` | 设置字符串值，返回 `"ok"` |
-| `get_int(key, default = 0)` | 获取整数值（Stub） |
-| `put_int(key, value)` | 设置整数值（Stub，返回 `"ok"`） |
+| `get_int(key, default = 0)` | 获取整数值 |
+| `put_int(key, value)` | 设置整数值，返回 `"ok"` |
