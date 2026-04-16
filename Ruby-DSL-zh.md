@@ -498,6 +498,227 @@ db.close
 | `slide_in_bottom(view_id, duration = 300)` | 从底部滑入 |
 | `pulse(view_id, factor = 1.2, duration = 200)` | 脉冲缩放 |
 
+### Shell 命令
+
+| 方法 | 说明 |
+|---|---|
+| `shell_exec(cmd, timeout: 10)` | 通过 `Runtime.exec()` 执行 Shell 命令。返回标准输出 String。超时返回 `"TIMEOUT"`。 |
+
+```ruby
+result = shell_exec("ls /data/local/tmp")
+result = shell_exec("sleep 5", timeout: 2)  # => "TIMEOUT"
+```
+
+### Intent
+
+| 方法 | 说明 |
+|---|---|
+| `intent_view(url)` | 在默认浏览器中打开 URL |
+| `intent_send(text, subject: "")` | 通过 Intent 选择器分享文本 |
+| `intent_action(action, data: "", type: "")` | 通过 action 字符串发送 Intent |
+
+```ruby
+intent_view("https://example.com")
+intent_send("你好世界", subject: "问候")
+intent_action("android.intent.action.SETTINGS")
+```
+
+### 协程 / 定时器
+
+| 方法 | 说明 |
+|---|---|
+| `run_async { ... }` | 在后台线程执行 block |
+| `run_delayed(ms) { ... }` | 延迟指定毫秒后执行 block |
+| `timer_start(interval_ms) { ... }` | 启动重复定时器，返回定时器 ID |
+| `timer_stop(timer_id)` | 按 ID 停止定时器 |
+| `timer_once(delay_ms) { ... }` | 延迟后执行一次 block |
+
+```ruby
+run_async { result = http_get("https://api.example.com") }
+run_delayed(1000) { toast("延迟执行！") }
+id = timer_start(5000) { toast("Tick") }
+timer_stop(id)
+```
+
+### 文件编码与目录
+
+| 方法 | 说明 |
+|---|---|
+| `file_read_encoding(name, encoding)` | 按指定编码读取文件（如 "UTF-8"、"GBK"） |
+| `file_write_encoding(name, content, encoding)` | 按指定编码写入文件 |
+| `file_list_dir(path = "")` | 列出目录文件，返回文件名数组 |
+| `file_mkdir(path)` | 创建目录，返回 Boolean |
+| `file_delete_dir(path)` | 删除目录，返回 Boolean |
+| `file_exists_path(path)` | 检查路径是否存在，返回 Boolean |
+| `file_is_dir(path)` | 检查是否为目录，返回 Boolean |
+
+```ruby
+file_write_encoding("data.txt", "你好", "UTF-8")
+content = file_read_encoding("data.txt", "UTF-8")  # => "你好"
+files = file_list_dir("/data/local/tmp")
+file_mkdir("/data/local/tmp/new_dir")
+```
+
+### 无障碍服务
+
+| 方法 | 说明 |
+|---|---|
+| `accessibility_enabled?` | 检查无障碍服务是否启用 |
+| `accessibility_touch_exploration?` | 检查触摸探索模式是否激活 |
+| `predictive_back_enabled?` | 检查可预见式返回手势是否可用（API 33+） |
+
+### 截屏与录屏
+
+| 方法 | 说明 |
+|---|---|
+| `request_screen_capture { ... }` | 请求截屏权限，授权后执行 block |
+| `capture_screen(out_path)` | 截取屏幕并保存为 PNG |
+| `start_record_screen(out_path)` | 开始录屏（H.264 MP4） |
+| `stop_record_screen` | 停止当前录屏 |
+
+```ruby
+request_screen_capture {
+  capture_screen("/data/local/tmp/screen.png")
+}
+```
+
+### 手势（需要无障碍服务）
+
+| 方法 | 说明 |
+|---|---|
+| `gesture_click(x, y)` | 模拟点击 (x, y) |
+| `gesture_long_click(x, y)` | 模拟长按 (x, y) |
+| `gesture_swipe(x1, y1, x2, y2, duration: 300)` | 模拟滑动手势 |
+| `gesture_scroll(x1, y1, x2, y2, duration: 300)` | 模拟滚动（滑动的别名） |
+
+### 悬浮窗
+
+| 方法 | 说明 |
+|---|---|
+| `overlay_show(x, y, width: -2, height: -2)` | 显示系统悬浮窗，返回悬浮窗 ID |
+| `overlay_remove(overlay_id)` | 按 ID 移除悬浮窗 |
+
+需要 `SYSTEM_ALERT_WINDOW` 权限。
+
+### 找色
+
+| 方法 | 说明 |
+|---|---|
+| `get_color_at(bitmap_path, x, y)` | 获取像素的十六进制颜色（如 `"#FF00AA"`） |
+| `find_color(bitmap_path, color_hex, region: "")` | 精确查找所有匹配的颜色，返回 `{x, y}` JSON 数组 |
+| `find_color_fuzzy(bitmap_path, color_hex, threshold: 32, region: "")` | 按通道容差模糊找色 |
+
+```ruby
+color = get_color_at("/data/local/tmp/img.png", 100, 200)  # => "#FF00AA"
+matches = find_color("/data/local/tmp/img.png", "#FF0000")
+```
+
+### 图片处理
+
+| 方法 | 说明 |
+|---|---|
+| `image_crop(path, x, y, w, h, out_path)` | 裁剪图片区域 |
+| `image_scale(path, new_w, new_h, out_path)` | 缩放图片 |
+| `image_rotate(path, degrees, out_path)` | 旋转图片 |
+| `image_to_base64(path, format: "png")` | 将图片编码为 Base64 字符串 |
+| `image_from_base64(base64, out_path)` | 将 Base64 解码为图片文件 |
+| `image_pixel_color(path, x, y)` | 获取带透明度的像素颜色 |
+| `image_width(path)` | 获取图片宽度（不解码全图） |
+| `image_height(path)` | 获取图片高度（不解码全图） |
+
+### 事件监听
+
+| 方法 | 说明 |
+|---|---|
+| `observe_battery { \|level, status\| ... }` | 监听电池电量变化 |
+| `observe_network { \|connected\| ... }` | 监听网络连接变化 |
+| `network_connected?` | 检查网络是否已连接 |
+
+### 设备控制
+
+| 方法 | 说明 |
+|---|---|
+| `set_volume(stream_type, level, show_ui: false)` | 设置指定音频流的音量 |
+| `get_volume(stream_type)` | 获取当前音量等级 |
+| `set_brightness(level)` | 设置屏幕亮度（0-255） |
+| `get_brightness` | 获取系统亮度（0-255） |
+| `vibrate(duration: 200)` | 震动指定时长（毫秒） |
+| `vibrate_pattern(pattern, repeat: -1)` | 按模式震动（JSON 数组，单位毫秒） |
+
+音频流类型：`0`=通话，`1`=系统，`2`=铃声，`3`=媒体，`4`=闹钟。
+
+### 传感器
+
+| 方法 | 说明 |
+|---|---|
+| `start_gyroscope { \|x, y, z\| ... }` | 启动陀螺仪，返回传感器 ID |
+| `stop_gyroscope(sensor_id)` | 停止陀螺仪 |
+| `start_accelerometer { \|x, y, z\| ... }` | 启动加速度计，返回传感器 ID |
+| `stop_accelerometer(sensor_id)` | 停止加速度计 |
+| `start_proximity { \|distance\| ... }` | 启动距离传感器，返回传感器 ID |
+| `stop_proximity(sensor_id)` | 停止距离传感器 |
+
+```ruby
+id = start_gyroscope { |x, y, z| toast("陀螺仪: #{x},#{y},#{z}") }
+# 稍后...
+stop_gyroscope(id)
+```
+
+### 摄像头
+
+| 方法 | 说明 |
+|---|---|
+| `camera_available?` | 检查设备是否有摄像头 |
+| `camera_info` | 获取摄像头信息 JSON（id、朝向、闪光灯） |
+| `camera_take_photo { \|path\| ... }` | 启动相机拍照，回调接收文件路径 |
+| `camera_record_video { \|uri\| ... }` | 启动相机录像，回调接收 URI |
+
+### 界面信息
+
+| 方法 | 说明 |
+|---|---|
+| `current_activity_name` | 获取当前顶层 Activity 的类名 |
+| `current_layout_info` | 获取当前窗口布局信息 JSON（宽、高、类名、子 View 数） |
+| `top_activity_package` | 获取顶层 Activity 的包名 |
+
+### 多线程与原子操作
+
+| 方法 | 说明 |
+|---|---|
+| `thread_start { ... }` | 启动新线程，返回线程 ID |
+| `thread_join(thread_id)` | 等待线程完成（5 秒超时） |
+| `atomic_get(counter_id)` | 获取原子计数器值 |
+| `atomic_set(counter_id, value)` | 设置原子计数器值 |
+| `atomic_increment(counter_id)` | 原子递增计数器，返回新值 |
+
+```ruby
+atomic_set(1, 0)
+tid = thread_start { 10.times { atomic_increment(1) } }
+thread_join(tid)
+atomic_get(1)  # => 10
+```
+
+### HTTP 扩展
+
+| 方法 | 说明 |
+|---|---|
+| `http_get_ex(url, headers: nil)` | HTTP GET（带 JSON Header 字符串） |
+| `http_post_ex(url, body, headers: nil)` | HTTP POST（带 JSON Header 字符串） |
+| `http_upload(url, file_path, field_name: "file")` | 多文件上传 |
+
+```ruby
+response = http_get_ex("https://api.example.com", headers: '{"Authorization":"Bearer xxx"}')
+response = http_post_ex("https://api.example.com", '{"key":"value"}',
+                        headers: '{"Content-Type":"application/json"}')
+```
+
+### OCR（预留）
+
+| 方法 | 说明 |
+|---|---|
+| `ocr_recognize(image_path)` | OCR 文字识别（预留，返回空字符串） |
+| `ocr_recognize_from_path(image_path)` | `ocr_recognize` 的别名 |
+
 ### Mrboto::Helpers（模块方法）
 
 所有顶层方法同样可通过模块方法访问：
@@ -527,6 +748,75 @@ db.close
 | `Mrboto::Helpers.http_get(url)` | HTTP GET |
 | `Mrboto::Helpers.http_post(url, body)` | HTTP POST |
 | `Mrboto::Helpers.http_download(url, path)` | 下载文件 |
+| `Mrboto::Helpers.shell_exec(cmd, timeout: 10)` | 执行 Shell 命令 |
+| `Mrboto::Helpers.intent_view(url)` | 在浏览器中打开 URL |
+| `Mrboto::Helpers.intent_send(text, subject: "")` | 通过 Intent 分享文本 |
+| `Mrboto::Helpers.intent_action(action, data: "", type: "")` | 通过 action 发送 Intent |
+| `Mrboto::Helpers.run_async { ... }` | 在后台线程执行 block |
+| `Mrboto::Helpers.run_delayed(ms) { ... }` | 延迟执行 block |
+| `Mrboto::Helpers.timer_start(interval_ms) { ... }` | 启动重复定时器 |
+| `Mrboto::Helpers.timer_stop(id)` | 停止定时器 |
+| `Mrboto::Helpers.timer_once(delay_ms) { ... }` | 一次性定时器 |
+| `Mrboto::Helpers.file_read_encoding(name, enc)` | 按编码读取文件 |
+| `Mrboto::Helpers.file_write_encoding(name, content, enc)` | 按编码写入文件 |
+| `Mrboto::Helpers.file_list_dir(path)` | 列出目录 |
+| `Mrboto::Helpers.file_mkdir(path)` | 创建目录 |
+| `Mrboto::Helpers.file_delete_dir(path)` | 删除目录 |
+| `Mrboto::Helpers.file_exists_path(path)` | 检查路径是否存在 |
+| `Mrboto::Helpers.file_is_dir(path)` | 检查是否为目录 |
+| `Mrboto::Helpers.accessibility_enabled?` | 无障碍服务是否启用 |
+| `Mrboto::Helpers.accessibility_touch_exploration?` | 触摸探索是否启用 |
+| `Mrboto::Helpers.predictive_back_enabled?` | 可预见式返回是否可用 |
+| `Mrboto::Helpers.get_color_at(path, x, y)` | 获取像素颜色 |
+| `Mrboto::Helpers.find_color(path, hex, region: "")` | 精确找色 |
+| `Mrboto::Helpers.find_color_fuzzy(path, hex, threshold: 32)` | 模糊找色 |
+| `Mrboto::Helpers.image_crop(path, x, y, w, h, out)` | 裁剪图片 |
+| `Mrboto::Helpers.image_scale(path, w, h, out)` | 缩放图片 |
+| `Mrboto::Helpers.image_rotate(path, deg, out)` | 旋转图片 |
+| `Mrboto::Helpers.image_to_base64(path, format: "png")` | 图片转 Base64 |
+| `Mrboto::Helpers.image_from_base64(b64, out)` | Base64 转图片 |
+| `Mrboto::Helpers.image_pixel_color(path, x, y)` | 获取带透明度的像素颜色 |
+| `Mrboto::Helpers.image_width(path)` | 获取图片宽度 |
+| `Mrboto::Helpers.image_height(path)` | 获取图片高度 |
+| `Mrboto::Helpers.observe_battery { ... }` | 监听电池变化 |
+| `Mrboto::Helpers.observe_network { ... }` | 监听网络变化 |
+| `Mrboto::Helpers.network_connected?` | 检查网络是否连接 |
+| `Mrboto::Helpers.set_volume(type, level)` | 设置音量 |
+| `Mrboto::Helpers.get_volume(type)` | 获取音量 |
+| `Mrboto::Helpers.set_brightness(level)` | 设置屏幕亮度 |
+| `Mrboto::Helpers.get_brightness` | 获取屏幕亮度 |
+| `Mrboto::Helpers.vibrate(duration: 200)` | 震动设备 |
+| `Mrboto::Helpers.vibrate_pattern(pattern, repeat: -1)` | 按模式震动 |
+| `Mrboto::Helpers.start_gyroscope { ... }` | 启动陀螺仪 |
+| `Mrboto::Helpers.stop_gyroscope(id)` | 停止陀螺仪 |
+| `Mrboto::Helpers.start_accelerometer { ... }` | 启动加速度计 |
+| `Mrboto::Helpers.stop_accelerometer(id)` | 停止加速度计 |
+| `Mrboto::Helpers.start_proximity { ... }` | 启动距离传感器 |
+| `Mrboto::Helpers.stop_proximity(id)` | 停止距离传感器 |
+| `Mrboto::Helpers.camera_available?` | 摄像头是否可用 |
+| `Mrboto::Helpers.camera_info` | 摄像头信息 JSON |
+| `Mrboto::Helpers.camera_take_photo { ... }` | 拍照 |
+| `Mrboto::Helpers.camera_record_video { ... }` | 录像 |
+| `Mrboto::Helpers.current_activity_name` | 当前 Activity 名称 |
+| `Mrboto::Helpers.current_layout_info` | 布局信息 JSON |
+| `Mrboto::Helpers.top_activity_package` | 顶层 Activity 包名 |
+| `Mrboto::Helpers.thread_start { ... }` | 启动线程 |
+| `Mrboto::Helpers.thread_join(id)` | 等待线程完成 |
+| `Mrboto::Helpers.atomic_get(id)` | 获取原子计数器 |
+| `Mrboto::Helpers.atomic_set(id, value)` | 设置原子计数器 |
+| `Mrboto::Helpers.atomic_increment(id)` | 递增计数器 |
+| `Mrboto::Helpers.http_get_ex(url, headers: nil)` | HTTP GET（带 Header） |
+| `Mrboto::Helpers.http_post_ex(url, body, headers: nil)` | HTTP POST（带 Header） |
+| `Mrboto::Helpers.http_upload(url, path, field_name: "file")` | 上传文件 |
+| `Mrboto::Helpers.ocr_recognize(path)` | OCR 文字识别 |
+| `Mrboto::Helpers.gesture_click(x, y)` | 模拟点击 |
+| `Mrboto::Helpers.gesture_swipe(x1, y1, x2, y2)` | 模拟滑动 |
+| `Mrboto::Helpers.overlay_show(x, y, width: -2, height: -2)` | 显示悬浮窗 |
+| `Mrboto::Helpers.overlay_remove(id)` | 移除悬浮窗 |
+| `Mrboto::Helpers.request_screen_capture { ... }` | 请求截屏权限 |
+| `Mrboto::Helpers.capture_screen(out_path)` | 截取屏幕 |
+| `Mrboto::Helpers.start_record_screen(out_path)` | 开始录屏 |
+| `Mrboto::Helpers.stop_record_screen` | 停止录屏 |
 
 ### Mrboto::SharedPreferences
 

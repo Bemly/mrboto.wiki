@@ -537,6 +537,227 @@ db.close
 | `slide_in_bottom(view_id, duration = 300)` | Slide in from bottom |
 | `pulse(view_id, factor = 1.2, duration = 200)` | Pulse scale animation |
 
+### Shell
+
+| Method | Description |
+|---|---|
+| `shell_exec(cmd, timeout: 10)` | Execute shell command via `Runtime.exec()`. Returns stdout as String. Returns `"TIMEOUT"` on timeout. |
+
+```ruby
+result = shell_exec("ls /data/local/tmp")
+result = shell_exec("sleep 5", timeout: 2)  # => "TIMEOUT"
+```
+
+### Intent
+
+| Method | Description |
+|---|---|
+| `intent_view(url)` | Open URL in default browser |
+| `intent_send(text, subject: "")` | Share text via Intent chooser |
+| `intent_action(action, data: "", type: "")` | Fire Intent by action string |
+
+```ruby
+intent_view("https://example.com")
+intent_send("Hello World", subject: "Greeting")
+intent_action("android.intent.action.SETTINGS")
+```
+
+### Coroutine / Timer
+
+| Method | Description |
+|---|---|
+| `run_async { ... }` | Execute block in background thread |
+| `run_delayed(ms) { ... }` | Execute block after delay (ms) |
+| `timer_start(interval_ms) { ... }` | Start repeating timer, returns timer ID |
+| `timer_stop(timer_id)` | Stop a timer by ID |
+| `timer_once(delay_ms) { ... }` | Execute block once after delay |
+
+```ruby
+run_async { result = http_get("https://api.example.com") }
+run_delayed(1000) { toast("Delayed!") }
+id = timer_start(5000) { toast("Tick") }
+timer_stop(id)
+```
+
+### File Encoding & Directory
+
+| Method | Description |
+|---|---|
+| `file_read_encoding(name, encoding)` | Read file with specified encoding (e.g. "UTF-8", "GBK") |
+| `file_write_encoding(name, content, encoding)` | Write file with specified encoding |
+| `file_list_dir(path = "")` | List files in directory, returns Array of filenames |
+| `file_mkdir(path)` | Create directory, returns Boolean |
+| `file_delete_dir(path)` | Delete directory, returns Boolean |
+| `file_exists_path(path)` | Check if path exists, returns Boolean |
+| `file_is_dir(path)` | Check if path is a directory, returns Boolean |
+
+```ruby
+file_write_encoding("data.txt", "你好", "UTF-8")
+content = file_read_encoding("data.txt", "UTF-8")  # => "你好"
+files = file_list_dir("/data/local/tmp")
+file_mkdir("/data/local/tmp/new_dir")
+```
+
+### Accessibility
+
+| Method | Description |
+|---|---|
+| `accessibility_enabled?` | Check if AccessibilityService is enabled |
+| `accessibility_touch_exploration?` | Check if touch exploration mode is active |
+| `predictive_back_enabled?` | Check if predictive back gesture is available (API 33+) |
+
+### Screen Capture
+
+| Method | Description |
+|---|---|
+| `request_screen_capture { ... }` | Request screen capture permission, executes block on granted |
+| `capture_screen(out_path)` | Capture screenshot and save as PNG |
+| `start_record_screen(out_path)` | Start screen recording (H.264 MP4) |
+| `stop_record_screen` | Stop active screen recording |
+
+```ruby
+request_screen_capture {
+  capture_screen("/data/local/tmp/screen.png")
+}
+```
+
+### Gesture (requires AccessibilityService)
+
+| Method | Description |
+|---|---|
+| `gesture_click(x, y)` | Simulate tap at (x, y) |
+| `gesture_long_click(x, y)` | Simulate long press at (x, y) |
+| `gesture_swipe(x1, y1, x2, y2, duration: 300)` | Simulate swipe gesture |
+| `gesture_scroll(x1, y1, x2, y2, duration: 300)` | Simulate scroll (alias for swipe) |
+
+### Overlay
+
+| Method | Description |
+|---|---|
+| `overlay_show(x, y, width: -2, height: -2)` | Show system overlay window, returns overlay ID |
+| `overlay_remove(overlay_id)` | Remove overlay by ID |
+
+Requires `SYSTEM_ALERT_WINDOW` permission.
+
+### Color Finding
+
+| Method | Description |
+|---|---|
+| `get_color_at(bitmap_path, x, y)` | Get hex color at pixel (e.g. `"#FF00AA"`) |
+| `find_color(bitmap_path, color_hex, region: "")` | Find all exact color matches, returns JSON array of `{x, y}` |
+| `find_color_fuzzy(bitmap_path, color_hex, threshold: 32, region: "")` | Find color with per-channel fuzzy matching |
+
+```ruby
+color = get_color_at("/data/local/tmp/img.png", 100, 200)  # => "#FF00AA"
+matches = find_color("/data/local/tmp/img.png", "#FF0000")
+```
+
+### Image Processing
+
+| Method | Description |
+|---|---|
+| `image_crop(path, x, y, w, h, out_path)` | Crop region from image |
+| `image_scale(path, new_w, new_h, out_path)` | Scale image |
+| `image_rotate(path, degrees, out_path)` | Rotate image |
+| `image_to_base64(path, format: "png")` | Encode image to Base64 string |
+| `image_from_base64(base64, out_path)` | Decode Base64 to image file |
+| `image_pixel_color(path, x, y)` | Get pixel color with alpha |
+| `image_width(path)` | Get image width (without full decode) |
+| `image_height(path)` | Get image height (without full decode) |
+
+### Event Listener
+
+| Method | Description |
+|---|---|
+| `observe_battery { \|level, status\| ... }` | Observe battery level changes |
+| `observe_network { \|connected\| ... }` | Observe network connectivity changes |
+| `network_connected?` | Check if network is connected |
+
+### Device Control
+
+| Method | Description |
+|---|---|
+| `set_volume(stream_type, level, show_ui: false)` | Set audio volume for stream type |
+| `get_volume(stream_type)` | Get current volume level |
+| `set_brightness(level)` | Set screen brightness (0-255) |
+| `get_brightness` | Get system brightness (0-255) |
+| `vibrate(duration: 200)` | Vibrate for duration (ms) |
+| `vibrate_pattern(pattern, repeat: -1)` | Vibrate with pattern (JSON array of ms) |
+
+Stream types: `0`=voice, `1`=system, `2`=ring, `3`=music, `4`=alarm.
+
+### Sensor
+
+| Method | Description |
+|---|---|
+| `start_gyroscope { \|x, y, z\| ... }` | Start gyroscope, returns sensor ID |
+| `stop_gyroscope(sensor_id)` | Stop gyroscope |
+| `start_accelerometer { \|x, y, z\| ... }` | Start accelerometer, returns sensor ID |
+| `stop_accelerometer(sensor_id)` | Stop accelerometer |
+| `start_proximity { \|distance\| ... }` | Start proximity sensor, returns sensor ID |
+| `stop_proximity(sensor_id)` | Stop proximity sensor |
+
+```ruby
+id = start_gyroscope { |x, y, z| toast("Gyro: #{x},#{y},#{z}") }
+# later...
+stop_gyroscope(id)
+```
+
+### Camera
+
+| Method | Description |
+|---|---|
+| `camera_available?` | Check if device has camera |
+| `camera_info` | Get camera info as JSON (id, facing, flash) |
+| `camera_take_photo { \|path\| ... }` | Launch camera to take photo, callback receives file path |
+| `camera_record_video { \|uri\| ... }` | Launch camera to record video, callback receives URI |
+
+### Window Info
+
+| Method | Description |
+|---|---|
+| `current_activity_name` | Get class name of current top Activity |
+| `current_layout_info` | Get current window layout info as JSON (width, height, class, children) |
+| `top_activity_package` | Get package name of top Activity |
+
+### Threading & Atomic
+
+| Method | Description |
+|---|---|
+| `thread_start { ... }` | Start new thread, returns thread ID |
+| `thread_join(thread_id)` | Wait for thread completion (5s timeout) |
+| `atomic_get(counter_id)` | Get atomic counter value |
+| `atomic_set(counter_id, value)` | Set atomic counter value |
+| `atomic_increment(counter_id)` | Atomically increment counter, returns new value |
+
+```ruby
+atomic_set(1, 0)
+tid = thread_start { 10.times { atomic_increment(1) } }
+thread_join(tid)
+atomic_get(1)  # => 10
+```
+
+### HTTP Extended
+
+| Method | Description |
+|---|---|
+| `http_get_ex(url, headers: nil)` | HTTP GET with JSON headers string |
+| `http_post_ex(url, body, headers: nil)` | HTTP POST with JSON headers string |
+| `http_upload(url, file_path, field_name: "file")` | Multipart file upload |
+
+```ruby
+response = http_get_ex("https://api.example.com", headers: '{"Authorization":"Bearer xxx"}')
+response = http_post_ex("https://api.example.com", '{"key":"value"}',
+                        headers: '{"Content-Type":"application/json"}')
+```
+
+### OCR (Reserved)
+
+| Method | Description |
+|---|---|
+| `ocr_recognize(image_path)` | OCR text recognition (reserved, returns empty string) |
+| `ocr_recognize_from_path(image_path)` | Alias for `ocr_recognize` |
+
 ### Mrboto::Helpers (Module Methods)
 
 All top-level methods are also available as module methods:
@@ -566,6 +787,75 @@ All top-level methods are also available as module methods:
 | `Mrboto::Helpers.http_get(url)` | HTTP GET |
 | `Mrboto::Helpers.http_post(url, body)` | HTTP POST |
 | `Mrboto::Helpers.http_download(url, path)` | Download file |
+| `Mrboto::Helpers.shell_exec(cmd, timeout: 10)` | Execute shell command |
+| `Mrboto::Helpers.intent_view(url)` | Open URL in browser |
+| `Mrboto::Helpers.intent_send(text, subject: "")` | Share text via Intent |
+| `Mrboto::Helpers.intent_action(action, data: "", type: "")` | Fire Intent by action |
+| `Mrboto::Helpers.run_async { ... }` | Run block in background thread |
+| `Mrboto::Helpers.run_delayed(ms) { ... }` | Run block after delay |
+| `Mrboto::Helpers.timer_start(interval_ms) { ... }` | Start repeating timer |
+| `Mrboto::Helpers.timer_stop(id)` | Stop timer |
+| `Mrboto::Helpers.timer_once(delay_ms) { ... }` | One-shot timer |
+| `Mrboto::Helpers.file_read_encoding(name, enc)` | Read file with encoding |
+| `Mrboto::Helpers.file_write_encoding(name, content, enc)` | Write file with encoding |
+| `Mrboto::Helpers.file_list_dir(path)` | List directory |
+| `Mrboto::Helpers.file_mkdir(path)` | Create directory |
+| `Mrboto::Helpers.file_delete_dir(path)` | Delete directory |
+| `Mrboto::Helpers.file_exists_path(path)` | Check path exists |
+| `Mrboto::Helpers.file_is_dir(path)` | Check if directory |
+| `Mrboto::Helpers.accessibility_enabled?` | Accessibility service enabled |
+| `Mrboto::Helpers.accessibility_touch_exploration?` | Touch exploration enabled |
+| `Mrboto::Helpers.predictive_back_enabled?` | Predictive back available |
+| `Mrboto::Helpers.get_color_at(path, x, y)` | Get pixel color |
+| `Mrboto::Helpers.find_color(path, hex, region: "")` | Find exact color |
+| `Mrboto::Helpers.find_color_fuzzy(path, hex, threshold: 32)` | Find fuzzy color |
+| `Mrboto::Helpers.image_crop(path, x, y, w, h, out)` | Crop image |
+| `Mrboto::Helpers.image_scale(path, w, h, out)` | Scale image |
+| `Mrboto::Helpers.image_rotate(path, deg, out)` | Rotate image |
+| `Mrboto::Helpers.image_to_base64(path, format: "png")` | Image to Base64 |
+| `Mrboto::Helpers.image_from_base64(b64, out)` | Base64 to image |
+| `Mrboto::Helpers.image_pixel_color(path, x, y)` | Pixel color with alpha |
+| `Mrboto::Helpers.image_width(path)` | Image width |
+| `Mrboto::Helpers.image_height(path)` | Image height |
+| `Mrboto::Helpers.observe_battery { ... }` | Observe battery changes |
+| `Mrboto::Helpers.observe_network { ... }` | Observe network changes |
+| `Mrboto::Helpers.network_connected?` | Check network connected |
+| `Mrboto::Helpers.set_volume(type, level)` | Set audio volume |
+| `Mrboto::Helpers.get_volume(type)` | Get audio volume |
+| `Mrboto::Helpers.set_brightness(level)` | Set screen brightness |
+| `Mrboto::Helpers.get_brightness` | Get screen brightness |
+| `Mrboto::Helpers.vibrate(duration: 200)` | Vibrate device |
+| `Mrboto::Helpers.vibrate_pattern(pattern, repeat: -1)` | Pattern vibrate |
+| `Mrboto::Helpers.start_gyroscope { ... }` | Start gyroscope |
+| `Mrboto::Helpers.stop_gyroscope(id)` | Stop gyroscope |
+| `Mrboto::Helpers.start_accelerometer { ... }` | Start accelerometer |
+| `Mrboto::Helpers.stop_accelerometer(id)` | Stop accelerometer |
+| `Mrboto::Helpers.start_proximity { ... }` | Start proximity sensor |
+| `Mrboto::Helpers.stop_proximity(id)` | Stop proximity sensor |
+| `Mrboto::Helpers.camera_available?` | Camera available |
+| `Mrboto::Helpers.camera_info` | Camera info JSON |
+| `Mrboto::Helpers.camera_take_photo { ... }` | Take photo |
+| `Mrboto::Helpers.camera_record_video { ... }` | Record video |
+| `Mrboto::Helpers.current_activity_name` | Current Activity name |
+| `Mrboto::Helpers.current_layout_info` | Layout info JSON |
+| `Mrboto::Helpers.top_activity_package` | Top Activity package |
+| `Mrboto::Helpers.thread_start { ... }` | Start thread |
+| `Mrboto::Helpers.thread_join(id)` | Join thread |
+| `Mrboto::Helpers.atomic_get(id)` | Get atomic counter |
+| `Mrboto::Helpers.atomic_set(id, value)` | Set atomic counter |
+| `Mrboto::Helpers.atomic_increment(id)` | Increment counter |
+| `Mrboto::Helpers.http_get_ex(url, headers: nil)` | HTTP GET with headers |
+| `Mrboto::Helpers.http_post_ex(url, body, headers: nil)` | HTTP POST with headers |
+| `Mrboto::Helpers.http_upload(url, path, field_name: "file")` | Upload file |
+| `Mrboto::Helpers.ocr_recognize(path)` | OCR text recognition |
+| `Mrboto::Helpers.gesture_click(x, y)` | Simulate click |
+| `Mrboto::Helpers.gesture_swipe(x1, y1, x2, y2)` | Simulate swipe |
+| `Mrboto::Helpers.overlay_show(x, y, width: -2, height: -2)` | Show overlay |
+| `Mrboto::Helpers.overlay_remove(id)` | Remove overlay |
+| `Mrboto::Helpers.request_screen_capture { ... }` | Request screen capture |
+| `Mrboto::Helpers.capture_screen(out_path)` | Capture screen |
+| `Mrboto::Helpers.start_record_screen(out_path)` | Start recording |
+| `Mrboto::Helpers.stop_record_screen` | Stop recording |
 
 ### Mrboto::SharedPreferences
 

@@ -84,7 +84,7 @@ Mrboto.register_activity_class(MainActivity)
 
 ### Ruby DSL Highlights
 
-45 widgets, SQLite CRUD, HTTP client, file operations, clipboard, notifications, permissions, animations, and more. See [Ruby DSL](Ruby-DSL) for the complete API.
+45 widgets, SQLite CRUD, HTTP client, file operations, clipboard, notifications, permissions, animations, shell commands, intent/URL scheme, coroutine/timer, file encoding/directory, accessibility, screen capture/recording, gesture, overlay, color finding, image processing, event listeners, device control (volume/brightness/vibration), sensors (gyroscope/accelerometer/proximity), camera, window info, threading/atomic, and more. See [Ruby DSL](Ruby-DSL) for the complete API.
 
 ## Technical Stack
 

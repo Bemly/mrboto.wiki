@@ -84,7 +84,7 @@ Mrboto.register_activity_class(MainActivity)
 
 ### Ruby DSL 亮点
 
-45 种控件、SQLite CRUD、HTTP 客户端、文件操作、剪贴板、通知、权限、动画等。详见 [Ruby DSL](Ruby-DSL-zh)。 |
+45 种控件、SQLite CRUD、HTTP 客户端、文件操作、剪贴板、通知、权限、动画、Shell 命令、Intent/URL Scheme、协程/定时器、文件编码/目录、无障碍服务、截屏/录屏、手势、悬浮窗、找色、图片处理、事件监听、设备控制（音量/亮度/震动）、传感器（陀螺仪/加速度计/距离）、摄像头、界面信息、多线程/原子操作等。详见 [Ruby DSL](Ruby-DSL-zh)。 |
 
 ## 技术栈
 
