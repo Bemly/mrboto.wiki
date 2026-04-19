@@ -509,6 +509,26 @@ result = shell_exec("ls /data/local/tmp")
 result = shell_exec("sleep 5", timeout: 2)  # => "TIMEOUT"
 ```
 
+### 悬浮窗权限
+
+悬浮窗（浮动窗口）权限需要在系统设置中手动授予。
+
+| 方法 | 说明 |
+|---|---|
+| `check_overlay_permission` | 检查悬浮窗权限是否已授予 |
+| `open_overlay_settings` | 打开系统设置页面授予悬浮窗权限 |
+
+```ruby
+# 检查权限
+if Mrboto::Helpers.check_overlay_permission
+  # 权限已授予，显示悬浮窗
+  overlay_id = overlay_show(100, 100)
+else
+  # 打开设置页面授予权限
+  Mrboto::Helpers.open_overlay_settings
+end
+```
+
 ### Intent
 
 | 方法 | 说明 |
@@ -595,10 +615,32 @@ request_screen_capture {
 
 | 方法 | 说明 |
 |---|---|
-| `overlay_show(x, y, width: -2, height: -2)` | 显示系统悬浮窗，返回悬浮窗 ID |
+| `overlay_show(x, y, width: -2, height: -2, view_id: nil)` | 显示系统悬浮窗，返回悬浮窗 ID |
 | `overlay_remove(overlay_id)` | 按 ID 移除悬浮窗 |
+| `check_overlay_permission` | 检查悬浮窗权限是否已授予 |
+| `open_overlay_settings` | 打开系统设置页面授予悬浮窗权限 |
 
 需要 `SYSTEM_ALERT_WINDOW` 权限。
+
+```ruby
+# 简单悬浮窗（默认视图）
+overlay_id = overlay_show(100, 100, width: 150, height: 80)
+
+# 自定义悬浮窗（使用 Ruby 创建的视图）
+overlay_view = linear_layout(
+  orientation: :vertical,
+  background_color: "80FF0000",
+  padding: 8
+) do
+  text_view(text: "悬浮窗", text_size: 14, text_color: "FFFFFF")
+end
+overlay_id = overlay_show(100, 100, view_id: overlay_view._registry_id)
+
+# 显示前检查权限
+unless Mrboto::Helpers.check_overlay_permission
+  Mrboto::Helpers.open_overlay_settings
+end
+```
 
 ### 找色
 
@@ -811,10 +853,15 @@ response = http_post_ex("https://api.example.com", '{"key":"value"}',
 | `Mrboto::Helpers.ocr_recognize(path)` | OCR 文字识别 |
 | `Mrboto::Helpers.gesture_click(x, y)` | 模拟点击 |
 | `Mrboto::Helpers.gesture_swipe(x1, y1, x2, y2)` | 模拟滑动 |
-| `Mrboto::Helpers.overlay_show(x, y, width: -2, height: -2)` | 显示悬浮窗 |
+| `Mrboto::Helpers.overlay_show(x, y, width: -2, height: -2, view_id: nil)` | 显示悬浮窗（可自定义视图） |
 | `Mrboto::Helpers.overlay_remove(id)` | 移除悬浮窗 |
+| `Mrboto::Helpers.check_overlay_permission` | 检查悬浮窗权限 |
+| `Mrboto::Helpers.open_overlay_settings` | 打开悬浮窗设置页面 |
 | `Mrboto::Helpers.request_screen_capture { ... }` | 请求截屏权限 |
 | `Mrboto::Helpers.capture_screen(out_path)` | 截取屏幕 |
+| `Mrboto::Helpers.version` | 获取 mrboto 版本 |
+| `Mrboto::Helpers.gc` | 强制垃圾回收 |
+| `Mrboto::Helpers.clear_registry` | 清理 JNI 注册表 |
 | `Mrboto::Helpers.start_record_screen(out_path)` | 开始录屏 |
 | `Mrboto::Helpers.stop_record_screen` | 停止录屏 |
 

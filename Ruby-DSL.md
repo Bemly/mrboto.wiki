@@ -548,6 +548,26 @@ result = shell_exec("ls /data/local/tmp")
 result = shell_exec("sleep 5", timeout: 2)  # => "TIMEOUT"
 ```
 
+### Overlay Permission
+
+Overlay (floating window) permission requires manual grant in system settings.
+
+| Method | Description |
+|---|---|
+| `check_overlay_permission` | Check if overlay permission is granted |
+| `open_overlay_settings` | Open system settings page for overlay permission |
+
+```ruby
+# Check permission
+if Mrboto::Helpers.check_overlay_permission
+  # Permission granted, show overlay
+  overlay_id = overlay_show(100, 100)
+else
+  # Open settings to grant permission
+  Mrboto::Helpers.open_overlay_settings
+end
+```
+
 ### Intent
 
 | Method | Description |
@@ -634,10 +654,32 @@ request_screen_capture {
 
 | Method | Description |
 |---|---|
-| `overlay_show(x, y, width: -2, height: -2)` | Show system overlay window, returns overlay ID |
+| `overlay_show(x, y, width: -2, height: -2, view_id: nil)` | Show system overlay window, returns overlay ID |
 | `overlay_remove(overlay_id)` | Remove overlay by ID |
+| `check_overlay_permission` | Check if overlay permission is granted |
+| `open_overlay_settings` | Open system settings page for overlay permission |
 
 Requires `SYSTEM_ALERT_WINDOW` permission.
+
+```ruby
+# Simple overlay with default view
+overlay_id = overlay_show(100, 100, width: 150, height: 80)
+
+# Custom overlay with Ruby-created view
+overlay_view = linear_layout(
+  orientation: :vertical,
+  background_color: "80FF0000",
+  padding: 8
+) do
+  text_view(text: "Overlay", text_size: 14, text_color: "FFFFFF")
+end
+overlay_id = overlay_show(100, 100, view_id: overlay_view._registry_id)
+
+# Check permission before showing
+unless Mrboto::Helpers.check_overlay_permission
+  Mrboto::Helpers.open_overlay_settings
+end
+```
 
 ### Color Finding
 
@@ -850,12 +892,17 @@ All top-level methods are also available as module methods:
 | `Mrboto::Helpers.ocr_recognize(path)` | OCR text recognition |
 | `Mrboto::Helpers.gesture_click(x, y)` | Simulate click |
 | `Mrboto::Helpers.gesture_swipe(x1, y1, x2, y2)` | Simulate swipe |
-| `Mrboto::Helpers.overlay_show(x, y, width: -2, height: -2)` | Show overlay |
+| `Mrboto::Helpers.overlay_show(x, y, width: -2, height: -2, view_id: nil)` | Show overlay (with optional custom view) |
 | `Mrboto::Helpers.overlay_remove(id)` | Remove overlay |
+| `Mrboto::Helpers.check_overlay_permission` | Check overlay permission |
+| `Mrboto::Helpers.open_overlay_settings` | Open overlay settings page |
 | `Mrboto::Helpers.request_screen_capture { ... }` | Request screen capture |
 | `Mrboto::Helpers.capture_screen(out_path)` | Capture screen |
 | `Mrboto::Helpers.start_record_screen(out_path)` | Start recording |
 | `Mrboto::Helpers.stop_record_screen` | Stop recording |
+| `Mrboto::Helpers.version` | Get mrboto version |
+| `Mrboto::Helpers.gc` | Force garbage collection |
+| `Mrboto::Helpers.clear_registry` | Clear JNI registry |
 
 ### Mrboto::SharedPreferences
 
