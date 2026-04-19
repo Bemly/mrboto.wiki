@@ -46,6 +46,7 @@ Mrboto._call_java_method(id, name, *args)  # Calls Java method via reflection
 Mrboto._string_res(activity_id, res_id)
 Mrboto._run_on_ui_thread(activity_id, callback_id)
 Mrboto._register_object(obj)      # Extract registry ID from JavaObject wrapper
+Mrboto._log(msg)                  # Output to Android logcat (tag: mrboto-bridge)
 Mrboto.package_name               # => String (app package name)
 ```
 

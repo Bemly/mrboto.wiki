@@ -249,6 +249,18 @@ Returns: mrb_value string or nil.
 
 Implementation: `activity.getResources().getString(res_id)`.
 
+### `_log(msg)`
+
+Output a message to Android logcat.
+
+| Param | Type | Description |
+|---|---|---|
+| `msg` | string | Message to log |
+
+Log tag: `mrboto-bridge`, level: INFO. Returns nil.
+
+Implementation: `__android_log_print(ANDROID_LOG_INFO, "mrboto-bridge", "%s", msg)`.
+
 ---
 
 ## Lifecycle Dispatch (`nativeDispatchLifecycle`)

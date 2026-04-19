@@ -233,6 +233,18 @@ typedef struct {
 
 返回：mrb_value 字符串或 nil。
 
+### `_log(msg)`
+
+输出消息到 Android logcat。
+
+| 参数 | 类型 | 描述 |
+|---|---|---|
+| `msg` | string | 要输出的消息 |
+
+日志标签：`mrboto-bridge`，级别：INFO。返回 nil。
+
+实现：`__android_log_print(ANDROID_LOG_INFO, "mrboto-bridge", "%s", msg)`。
+
 ---
 
 ## 生命周期调度（`nativeDispatchLifecycle`）

@@ -46,6 +46,7 @@ Mrboto._call_java_method(id, name, *args)  # 通过反射调用 Java 方法
 Mrboto._string_res(activity_id, res_id)
 Mrboto._run_on_ui_thread(activity_id, callback_id)
 Mrboto._register_object(obj)      # 从 JavaObject 提取注册表 ID
+Mrboto._log(msg)                  # 输出到 Android logcat（标签：mrboto-bridge）
 Mrboto.package_name               # => String（应用包名）
 ```
 
