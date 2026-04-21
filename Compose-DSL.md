@@ -274,6 +274,41 @@ glass_bar(blur_radius: 25.0) {
 | blend_mode | Symbol | `:hue`, `:saturation`, `:color`, etc. |
 | press_animation | Boolean | `false` to disable press animation |
 
+### Nav Bar Mode — `nav_cell` + `right_cell`
+
+Use `nav_cell` inside `glass_cell` for a vertical icon+text nav bar layout. Add `right_cell` for a right-side separator:
+
+```ruby
+glass_bar(blur_radius: 25.0, top_bar: -> { top_app_bar("Title") }) {
+  column { text("Main content") }
+
+  # Left cells — evenly distributed
+  glass_cell {
+    nav_cell(icon: :ic_menu_code, content: "代码") { navigate_to_code }
+  }
+  glass_cell {
+    nav_cell(icon: :ic_menu_file, content: "文件") { navigate_to_file }
+  }
+  glass_cell {
+    nav_cell(icon: :ic_menu_log, content: "日志") { navigate_to_log }
+  }
+
+  # Right cell — separated by spacer
+  right_cell {
+    glass_cell {
+      nav_cell(icon: :ic_menu_search, content: "搜索") { navigate_to_search }
+    }
+  }
+}
+```
+
+| Icon | Description |
+|---|---|
+| `ic_menu_code` | Code icon (for "代码") |
+| `ic_menu_file` | Folder icon (for "文件") |
+| `ic_menu_log` | Article icon (for "日志") |
+| `ic_menu_search` | Search icon (for "搜索") |
+
 ---
 
 ## Glass Bottom Sheet / 液态玻璃底部面板
