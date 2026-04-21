@@ -177,6 +177,76 @@ liquid_glass_view(shape_type: "rounded_rect", corner_radius: 24.0, blur_radius: 
 }
 ```
 
+## Glass Bottom Bar / 液态玻璃底部栏
+
+Powered by [kyant.backdrop](https://kyant.gitbook.io/backdrop). Two usage modes:
+
+### High-Level — `glass_bar`
+
+Full-screen component that auto-manages the backdrop. First child = content area, remaining children = bottom bar buttons (each auto-wrapped in a glass cell):
+
+```ruby
+glass_bar(
+  shape_type: :rounded_rect,
+  corner_radius: 24.0,
+  blur_radius: 25.0,
+  vibrancy: true,
+  top_bar: -> { top_app_bar("Title", actions: [
+    { icon: "settings", on_click: -> { toast("Settings") } }
+  ]) }
+) {
+  # First child = main content area
+  column { text("Main content") }
+
+  # Remaining children = bar buttons (each gets glass effect)
+  text_button("Run", icon: :play_arrow) { run_code }
+  text_button("Save", icon: :save) { save_code }
+}
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| shape_type | Symbol | `:rounded_rect`, `:circle` |
+| corner_radius | Float | Corner radius (dp) |
+| blur_radius | Float | Blur radius |
+| vibrancy | Boolean | Enable vibrancy enhancement |
+| surface_color | String | Surface color (hex) |
+| surface_alpha | Float | Surface opacity (0.0-1.0) |
+| top_bar | Proc | Top app bar (returns top_app_bar node) |
+
+### Low-Level API — Flexible Composition
+
+Use `remember_layer_backdrop` + `layer_backdrop` + `draw_backdrop_glass` for full control:
+
+```ruby
+remember_layer_backdrop(1) {
+  # Capture content into backdrop
+  layer_backdrop(1) {
+    column { text("Main content") }
+  }
+
+  # Draw glass panel
+  draw_backdrop_glass(backdrop_id: 1, shape: :rounded_rect, corner_radius: 24.0, blur_radius: 25.0) {
+    row { text_button("Button") }
+  }
+}
+```
+
+| Node | Description |
+|---|---|
+| `remember_layer_backdrop(id)` | Create backdrop reference, ID links layer and draw |
+| `layer_backdrop(id)` | Wrap content to capture into backdrop |
+| `draw_backdrop_glass(id:, ...)` | Draw glass effect layer, same params as `glass_bar` |
+
+### How It Works
+
+kyant.backdrop uses the LayerBackdrop pattern:
+1. `rememberLayerBackdrop()` creates a shared backdrop
+2. `.layerBackdrop(backdrop)` captures content into the backdrop
+3. `.drawBackdrop(backdrop, shape, effects)` renders glass on top
+
+Each button in `glass_bar` gets its own `drawBackdrop` Box, following the official tutorial.
+
 ## Theme Toggle / 主题切换
 
 ```ruby
