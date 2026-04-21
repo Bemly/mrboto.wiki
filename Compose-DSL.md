@@ -247,6 +247,103 @@ kyant.backdrop uses the LayerBackdrop pattern:
 
 Each button in `glass_bar` gets its own `drawBackdrop` Box, following the official tutorial.
 
+### Per-Button Config — `glass_cell`
+
+Wrap each button with `glass_cell` for independent shape, layout, tint:
+
+```ruby
+glass_bar(blur_radius: 25.0) {
+  column { text("Main content") }
+
+  glass_cell(shape: :circle) {
+    text_button("Run", icon: :play_arrow) { run_code }
+  }
+  glass_cell(shape: :continuous_capsule, layout: :aspect_ratio,
+             surface_color: "0088FF", blend_mode: :hue) {
+    text_button("", icon: :settings) { toast("Settings") }
+  }
+}
+```
+
+| Parameter | Type | Values |
+|---|---|---|
+| shape | Symbol | `:circle`, `:continuous_capsule`, `:rounded_rect` |
+| layout | Symbol | `:aspect_ratio` (1:1) or default equal-width |
+| surface_color | String | Hex color code |
+| surface_alpha | Float | Opacity (0.0-1.0) |
+| blend_mode | Symbol | `:hue`, `:saturation`, `:color`, etc. |
+| press_animation | Boolean | `false` to disable press animation |
+
+---
+
+## Glass Bottom Sheet / 液态玻璃底部面板
+
+Using [kyant.backdrop](https://kyant.gitbook.io/backdrop/tutorials/glass-bottom-sheet) for a full-screen bottom sheet.
+
+```ruby
+column(fill_max_width: true) {
+  text("Main content area")
+}
+
+glass_bottom_sheet(
+  corner_radius: 44.0,
+  blur_radius: 4.0,
+  vibrancy: true,
+  lens_height: 24.0,
+  lens_amount: 48.0,
+  surface_color: "FFFFFF",
+  surface_alpha: 0.5,
+  thumb_size: 56.0
+) {
+  spacer(height: 200)
+  text("Sheet content")
+}
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| corner_radius | Float | Corner radius (dp) |
+| blur_radius | Float | Blur radius |
+| vibrancy | Boolean | Enable vibrancy enhancement |
+| lens_height | Float | Lens refraction height |
+| lens_amount | Float | Lens refraction amount |
+| lens_chromatic | Boolean | Enable chromatic aberration |
+| surface_color | String | Surface color (hex) |
+| surface_alpha | Float | Surface opacity (0.0-1.0) |
+| thumb_size | Float | Bottom thumb button height (dp) |
+
+---
+
+## Glass Slider / 液态玻璃滑块
+
+Using [kyant.backdrop](https://kyant.gitbook.io/backdrop/tutorials/glass-slider) for a glass-effect slider.
+
+```ruby
+glass_slider(
+  track_color: "0088FF",
+  track_height: 6.0,
+  thumb_width: 56.0,
+  thumb_height: 32.0,
+  lens_chromatic: true,
+  padding_horizontal: 24.0
+)
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| track_color | String | Track color (hex) |
+| track_height | Float | Track height (dp) |
+| thumb_width | Float | Thumb width (dp) |
+| thumb_height | Float | Thumb height (dp) |
+| blur_radius | Float | Blur radius |
+| lens_height | Float | Lens refraction height |
+| lens_amount | Float | Lens refraction amount |
+| lens_chromatic | Boolean | Enable chromatic aberration |
+| padding_horizontal | Float | Horizontal padding |
+| thumb_offset | Float | Thumb offset (dp) |
+
+---
+
 ## Theme Toggle / 主题切换
 
 ```ruby
