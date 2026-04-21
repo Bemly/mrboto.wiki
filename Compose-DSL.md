@@ -302,6 +302,8 @@ glass_bar(blur_radius: 25.0, top_bar: -> { top_app_bar("Title") }) {
 }
 ```
 
+Each cell contains a `nav_cell` which renders as a vertical icon-on-top, text-below layout. The `right_cell` wraps a `glass_cell` that gets pushed to the right side with a spacer.
+
 | Icon | Description |
 |---|---|
 | `ic_menu_code` | Code icon (for "代码") |
