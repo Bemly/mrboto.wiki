@@ -2,6 +2,8 @@
 
 Complete API reference for the Ruby-side DSL. All modules and classes are loaded from `assets/mrboto/`.
 
+> mrboto supports **two UI modes**: View DSL (this page) and [Compose DSL](Compose-DSL) (Jetpack Compose). Both share the same mruby VM and helper APIs.
+
 ## Core Module
 
 ### Mrboto (module)
@@ -333,6 +335,26 @@ Mrboto::Widgets.create_view('android.widget.TextView', { text: "Hello" })
 | `hide` | Hide view (visibility = :gone) |
 | `request_focus` | Request focus |
 | `perform_click` | Programmatically trigger click |
+
+### Mrboto::ComposeActivity
+
+For Jetpack Compose UI, use `Mrboto::ComposeActivity` instead of `Mrboto::Activity`. It inherits all lifecycle hooks and helper APIs but renders via Compose recomposition.
+
+```ruby
+class MyActivity < Mrboto::ComposeActivity
+  def on_create(bundle)
+    super
+    set_title("Hello")
+    column {
+      text("Hello Compose!", font_size: 24)
+      button("Click") { toast("Clicked!") }
+    }
+    set_compose_content
+  end
+end
+```
+
+See [Compose DSL](Compose-DSL) for the full Compose component reference.
 
 ---
 

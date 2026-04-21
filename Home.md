@@ -18,6 +18,13 @@ Three layers from native to user-facing:
 
 See [Architecture](Architecture) for details.
 
+## Two UI Modes
+
+mrboto supports both View-based and Compose-based UI:
+
+- **View DSL** — Android native Views (`linear_layout`, `edit_text`, etc.). See [Ruby DSL](Ruby-DSL).
+- **Compose DSL** — Jetpack Compose (`column`, `outlined_text_field`, etc.). See [Compose DSL](Compose-DSL).
+
 ## Maven Coordinates
 
 ```
