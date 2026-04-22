@@ -20,7 +20,7 @@ mruby VM 的核心封装，实现 `AutoCloseable`。
 | `evalBytecode(bytecode: ByteArray)` | `String` | 执行预编译 .mrb 字节码。 |
 | `loadScript(script: String)` | `String` | 加载执行 Ruby 脚本。成功返回 `"ok"`。 |
 | `loadAssetScript(assets, path)` | `String` | 从 Android assets 加载 Ruby 脚本。 |
-| `version()` | `String` | mruby 版本号（如 "3.4.0"）。 |
+| `version()` | `String` | mruby 版本号（如 "4.0.0"）。 |
 | `gc()` | `Unit` | 执行一次完整的垃圾回收。 |
 
 ### 生命周期

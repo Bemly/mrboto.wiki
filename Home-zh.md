@@ -1,6 +1,6 @@
 # mrboto
 
-将 [mruby 3.4.0](https://mruby.org/) 嵌入 Android 应用的轻量级框架，支持 100% Ruby 开发。
+将 [mruby 4.0.0](https://mruby.org/) 嵌入 Android 应用的轻量级框架，支持 100% Ruby 开发。
 
 [English Version](Home)
 
@@ -23,7 +23,7 @@
 ## Maven 坐标
 
 ```
-moe.bemly.mrboto:mrboto:26.4.17
+moe.bemly.mrboto:mrboto:26.4.23
 ```
 
 ## 快速开始
@@ -33,7 +33,7 @@ moe.bemly.mrboto:mrboto:26.4.17
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("moe.bemly.mrboto:mrboto:26.4.17")
+    implementation("moe.bemly.mrboto:mrboto:26.4.23")
 }
 ```
 
@@ -90,7 +90,7 @@ Mrboto.register_activity_class(MainActivity)
 
 | 组件 | 版本 |
 |---|---|
-| mruby | 3.4.0 |
+| mruby | 4.0.0 |
 | Android NDK | r29 |
 | minSdk | API 33 |
 | targetSdk | API 36 |

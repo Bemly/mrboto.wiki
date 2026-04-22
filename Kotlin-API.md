@@ -24,7 +24,7 @@ class MRuby : AutoCloseable
 | `evalBytecode(bytecode: ByteArray)` | `String` | Evaluate precompiled .mrb bytecode. |
 | `loadScript(script: String)` | `String` | Load and execute Ruby script. Returns `"ok"` on success. |
 | `loadAssetScript(assets: AssetManager, path: String)` | `String` | Load Ruby script from Android assets. |
-| `version()` | `String` | mruby version string (e.g. "3.4.0"). |
+| `version()` | `String` | mruby version string (e.g. "4.0.0"). |
 | `gc()` | `Unit` | Run a full garbage collection cycle. |
 
 ### Lifecycle

@@ -1,6 +1,6 @@
 # mrboto
 
-Embed [mruby 3.4.0](https://mruby.org/) into Android applications as a reusable library, with a glue framework enabling 100% Ruby Android app development.
+Embed [mruby 4.0.0](https://mruby.org/) into Android applications as a reusable library, with a glue framework enabling 100% Ruby Android app development.
 
 ## Screenshot
 
@@ -28,7 +28,7 @@ mrboto supports both View-based and Compose-based UI:
 ## Maven Coordinates
 
 ```
-moe.bemly.mrboto:mrboto:26.4.17
+moe.bemly.mrboto:mrboto:26.4.23
 ```
 
 ## Quick Start
@@ -38,7 +38,7 @@ moe.bemly.mrboto:mrboto:26.4.17
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("moe.bemly.mrboto:mrboto:26.4.17")
+    implementation("moe.bemly.mrboto:mrboto:26.4.23")
 }
 ```
 
@@ -97,7 +97,7 @@ Mrboto.register_activity_class(MainActivity)
 
 | Component | Version |
 |---|---|
-| mruby | 3.4.0 |
+| mruby | 4.0.0 |
 | Android NDK | r29 |
 | minSdk | API 33 |
 | targetSdk | API 36 |
